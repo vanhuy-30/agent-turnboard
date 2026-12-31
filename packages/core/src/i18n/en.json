@@ -1,0 +1,12 @@
+{
+  "turn.needs_permission": "NEEDS APPROVAL",
+  "turn.asking": "ASKING YOU",
+  "turn.interrupted": "INTERRUPTED",
+  "turn.done_unseen": "DONE, UNSEEN",
+  "turn.working": "RUNNING",
+  "wait.now": "just now",
+  "wait.minutes": "{n} min",
+  "wait.hours": "{n} hr",
+  "wait.day": "{n} day",
+  "wait.days": "{n} days"
+}

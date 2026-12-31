@@ -1,0 +1,12 @@
+{
+  "turn.needs_permission": "CẦN CẤP QUYỀN",
+  "turn.asking": "ĐANG HỎI",
+  "turn.interrupted": "BỊ NGẮT",
+  "turn.done_unseen": "XONG, CHƯA XEM",
+  "turn.working": "ĐANG CHẠY",
+  "wait.now": "vừa xong",
+  "wait.minutes": "{n} phút",
+  "wait.hours": "{n} giờ",
+  "wait.day": "{n} ngày",
+  "wait.days": "{n} ngày"
+}
