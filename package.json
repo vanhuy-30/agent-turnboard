@@ -1,0 +1,27 @@
+{
+  "name": "turnboard-workspace",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "test": "vitest run",
+    "e2e": "pnpm --filter @turnboard/web build && pnpm --filter @turnboard/web e2e",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "build": "pnpm -r --if-present run build",
+    "pack:release": "node scripts/pack.mjs",
+    "test:release": "node scripts/check-release.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}

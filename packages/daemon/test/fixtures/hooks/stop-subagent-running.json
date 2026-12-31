@@ -1,0 +1,15 @@
+{
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "cwd": "/Users/me/code/shop-app",
+  "hook_event_name": "Stop",
+  "permission_mode": "default",
+  "last_assistant_message": "Waiting for the subagent.",
+  "background_tasks": [
+    {
+      "id": "a0000000000000001",
+      "type": "subagent",
+      "status": "running"
+    }
+  ],
+  "stop_hook_active": false
+}

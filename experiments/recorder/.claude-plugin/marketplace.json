@@ -1,0 +1,5 @@
+{
+  "name": "turnboard-lab",
+  "owner": { "name": "Turnboard" },
+  "plugins": [{ "name": "turnboard-recorder", "source": "./", "description": "Throwaway event recorder" }]
+}

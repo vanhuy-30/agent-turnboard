@@ -1,0 +1,13 @@
+{
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "cwd": "/Users/me/code/shop-app",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_use_id": "toolu_01",
+  "agent_id": "a0000000000000001",
+  "agent_type": "general-purpose",
+  "permission_mode": "default",
+  "tool_input": {
+    "command": "touch a.tmp"
+  }
+}

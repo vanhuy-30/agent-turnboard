@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+*.tgz
+.DS_Store
+.superpowers/
+test-results/
+playwright-report/
+experiments/*-prototype/

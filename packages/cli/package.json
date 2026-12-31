@@ -1,0 +1,8 @@
+{
+  "name": "@turnboard/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": { "@turnboard/core": "workspace:*", "@turnboard/daemon": "workspace:*" }
+}

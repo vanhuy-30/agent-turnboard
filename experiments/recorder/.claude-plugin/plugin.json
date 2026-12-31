@@ -1,0 +1,5 @@
+{
+  "name": "turnboard-recorder",
+  "version": "0.0.1",
+  "description": "Throwaway experiment: records raw hook events of sessions opened in ~/turnboard-lab"
+}
