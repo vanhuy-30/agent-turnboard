@@ -58,13 +58,13 @@ docs/decisions/        0001-session-signals.md
 **Interfaces:**
 - Produces: bảng kết quả câu 1 đến 4 của spec, và danh sách trường thật của từng sự kiện. Task 3 và 5 dùng danh sách này.
 
-- [ ] **Step 1: Tạo nhánh** `feat/step-1-waiting-list`, commit spec và kế hoạch này.
+- [x] **Step 1: Tạo nhánh** `feat/step-1-waiting-list`, commit spec và kế hoạch này.
 
-- [ ] **Step 2: Viết plugin ghi sự kiện.** Đăng ký mọi sự kiện: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `Notification`, `PostToolUse`, `PostToolUseFailure`, `Stop`, `SubagentStop`, `SessionEnd`. Ghi nguyên JSON vào thư mục nháp ngoài repo. Chỉ ghi khi `cwd` nằm trong một thư mục thử đã định, để không thu dữ liệu của phiên khác.
+- [x] **Step 2: Viết plugin ghi sự kiện.** Đăng ký mọi sự kiện: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `Notification`, `PostToolUse`, `PostToolUseFailure`, `Stop`, `SubagentStop`, `SessionEnd`. Ghi nguyên JSON vào thư mục nháp ngoài repo. Chỉ ghi khi `cwd` nằm trong một thư mục thử đã định, để không thu dữ liệu của phiên khác.
 
-- [ ] **Step 3: DỪNG, hỏi chủ dự án** trước khi cài plugin này vào Claude Code. Nêu rõ: nó ghi gì, ở đâu, gỡ bằng lệnh nào.
+- [x] **Step 3: DỪNG, hỏi chủ dự án** trước khi cài plugin này vào Claude Code. Nêu rõ: nó ghi gì, ở đâu, gỡ bằng lệnh nào.
 
-- [ ] **Step 4: Chạy các tình huống trong Claude Desktop**, ở một repo thử trống. Chủ dự án tự bấm duyệt hoặc từ chối quyền; agent không bấm thay.
+- [x] **Step 4: Chạy các tình huống trong Claude Desktop**, ở một repo thử trống. Chủ dự án tự bấm duyệt hoặc từ chối quyền; agent không bấm thay.
 
 | # | Tình huống | Số lần |
 |---|---|---|
@@ -79,13 +79,13 @@ docs/decisions/        0001-session-signals.md
 
 Song song, ghi `claude agents --json` mỗi 2 giây.
 
-- [ ] **Step 5: Đo hook.** 100 lần chạy `record.sh` dạng nháp với payload 1 MB. Đạt: p95 dưới 100 ms.
+- [x] **Step 5: Đo hook.** 100 lần chạy `record.sh` dạng nháp với payload 1 MB. Đạt: p95 dưới 100 ms.
 
-- [ ] **Step 6: Viết `0001-session-signals.md`:** từng câu đạt hay không, trường thật, thứ tự sự kiện của (a), (b), (d), (e), cách nhận ra từng loại phiên ở (g). Bỏ hết nội dung riêng. Lưu payload mẫu đã làm sạch vào `packages/daemon/test/fixtures/hooks/`.
+- [x] **Step 6: Viết `0001-session-signals.md`:** từng câu đạt hay không, trường thật, thứ tự sự kiện của (a), (b), (d), (e), cách nhận ra từng loại phiên ở (g). Bỏ hết nội dung riêng. Lưu payload mẫu đã làm sạch vào `packages/daemon/test/fixtures/hooks/`.
 
-- [ ] **Step 7: Gỡ plugin thử, xóa dữ liệu nháp, commit.**
+- [x] **Step 7: Gỡ plugin thử, xóa dữ liệu nháp, commit.**
 
-- [ ] **Step 8: DỪNG, báo kết quả cho chủ dự án.** Theo spec, phải bàn lại thiết kế nếu không nhận được sự kiện từ Desktop bằng cả hai cách, hoặc không phân biệt được "đang hỏi" với "xong". Kết quả khác giả định trong Task 3 hoặc 5 thì sửa kế hoạch trước khi đi tiếp.
+- [x] **Step 8: DỪNG, báo kết quả cho chủ dự án.** Theo spec, phải bàn lại thiết kế nếu không nhận được sự kiện từ Desktop bằng cả hai cách, hoặc không phân biệt được "đang hỏi" với "xong". Kết quả khác giả định trong Task 3 hoặc 5 thì sửa kế hoạch trước khi đi tiếp.
 
 ---
 
@@ -177,20 +177,22 @@ isWaiting(turn: Turn): boolean   // needs_permission, asking, interrupted, done_
 | đang chờ quyền, `tool_start` mới | `working` |
 | `question_wait` rồi `tool_end` của `AskUserQuestion` | `asking` rồi `working` |
 | `stopped` với câu hỏi / câu thường | `asking` / `done_unseen`, có `excerpt` |
-| `ended` khi `asking` | vẫn `asking`, `alive` = false |
+| `ended` khi `asking` bằng chữ | vẫn `asking`, `alive` = false |
 | `ended` khi `working` | `interrupted` |
+| `ended`, hoặc không còn trong `live`, khi chờ quyền hoặc chờ `AskUserQuestion` | `interrupted`, `alive` = false (ô hỏi mất theo tiến trình) |
+| `ended` rồi `started` khi `asking` bằng chữ hoặc `interrupted` | giữ `turn`, `since`, `excerpt`; `alive` = true |
 | sự kiện có `at` nhỏ hơn `lastEventAt` | trạng thái không đổi |
 | cùng một sự kiện áp hai lần | kết quả giống một lần |
 | `since` khi trạng thái không đổi | giữ nguyên |
 | `markSeen` khi đang chờ / khi `working` | `seen` + `handledAt` / không đổi |
 | đang chờ → `prompt` | `handledAt` được đặt; chờ lại thì về null |
 | `reconcile`: `working`, không còn trong `live` | `interrupted`, `alive` = false |
-| `reconcile`: `asking`, không còn trong `live` | vẫn `asking`, `alive` = false |
+| `reconcile`: `asking` bằng chữ, không còn trong `live` | vẫn `asking`, `alive` = false |
 | `reconcile`: `working` nhưng `idle` một lần / hai lần liền | không đổi / `seen` |
 | `reconcile`: đang chờ nhưng `busy` một lần / hai lần liền | không đổi / `working` |
 | `reconcile`: phiên lạ, `busy` / `waiting` / `idle` | tạo mới `working` / `needs_permission` / `done_unseen` |
 | `reconcile`: `working` nhưng `waiting` hai lần liền | `needs_permission`, `waitingTool` null |
-| `reconcile`: chờ quyền hoặc chờ `AskUserQuestion`, nhưng `idle` hai lần liền | `seen` (người dùng đã bấm Esc) |
+| `reconcile`: chờ quyền hoặc chờ `AskUserQuestion`, nhưng `idle` hai lần liền | `seen` (người dùng đã từ chối hoặc bấm Esc) |
 | `reconcile`: `asking` bằng chữ (`waitingTool` null) và `idle` | vẫn `asking` |
 | `stopped` câu thường với `subagentsRunning` | `working`, `awaitingSubagents`; `idle` không đổi trạng thái này |
 | `asking` → `auto_prompt` → `stopped` câu thường | `asking`, `excerpt` là câu hỏi cũ |

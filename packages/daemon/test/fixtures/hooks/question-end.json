@@ -1,0 +1,12 @@
+{
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "cwd": "/Users/me/code/shop-app",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_use_id": "toolu_01",
+  "permission_mode": "default",
+  "tool_input": {},
+  "tool_response": {
+    "stdout": "secret output"
+  }
+}
