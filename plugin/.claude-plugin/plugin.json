@@ -1,0 +1,5 @@
+{
+  "name": "turnboard",
+  "version": "0.1.0",
+  "description": "Tells your local Turnboard which Claude Code sessions are waiting for you"
+}
