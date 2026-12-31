@@ -60,3 +60,25 @@ test.each([
   await expect(claude.open({ sessionId, hostSessionId, cwd: dir })).rejects.toThrow('Invalid session id')
   expect(() => calls()).toThrow()
 })
+
+test('installs the plugin from a folder and removes it again', async () => {
+  await claude.installPlugin('/app/market')
+  await claude.removePlugin()
+  expect(calls().map((c) => c.args.join(' '))).toEqual([
+    'plugin marketplace add /app/market',
+    'plugin install turnboard@turnboard',
+    'plugin uninstall turnboard@turnboard',
+    'plugin marketplace remove turnboard',
+  ])
+  answer('FAIL')
+  await expect(claude.installPlugin('/app/market')).rejects.toThrow()
+})
+
+test.each([
+  [[{ id: 'turnboard@turnboard', enabled: true }], true],
+  [[{ id: 'turnboard@turnboard', enabled: false }], false],
+  [[{ id: 'other@turnboard', enabled: true }], false],
+])('knows whether the plugin is on: %j', async (list, on) => {
+  answer(JSON.stringify(list))
+  expect(await claude.hasPlugin()).toBe(on)
+})

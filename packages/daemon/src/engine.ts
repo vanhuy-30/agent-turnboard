@@ -20,7 +20,7 @@ export interface Engine {
 }
 
 /** Owns `store` and closes it on stop. */
-export function createEngine(o: { store: Store; claude: Claude; spoolDir: string; now?: () => number }): Engine {
+export function createEngine(o: { store: Store; claude: Pick<Claude, 'listSessions' | 'open'>; spoolDir: string; now?: () => number }): Engine {
   const { store, claude, spoolDir, now = Date.now } = o
   const listeners = new Set<(b: Board) => void>()
   const timers: NodeJS.Timeout[] = []

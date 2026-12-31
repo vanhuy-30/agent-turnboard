@@ -6,6 +6,8 @@ const run = promisify(execFile)
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const SESSION_ID = new RegExp(`^${UUID}$`, 'i')
 const HOST_SESSION_ID = new RegExp(`^local_${UUID}$`, 'i')
+const PLUGIN = 'turnboard@turnboard'
+const PLUGIN_TIMEOUT_MS = 60_000
 const STATUSES = ['busy', 'waiting', 'idle'] as const
 
 export type OpenTarget = { sessionId: string; hostSessionId: string | null; cwd: string }
@@ -15,13 +17,17 @@ export interface Claude {
   version(): Promise<string>
   listSessions(): Promise<LiveSession[]>
   open(s: OpenTarget): Promise<void>
+  /** Claude Code reads the plugin from this folder each time a session starts. */
+  installPlugin(marketplaceDir: string): Promise<void>
+  removePlugin(): Promise<void>
+  hasPlugin(): Promise<boolean>
 }
 
 export class OpenUnsupported extends Error {}
 
 export function createClaude(bin: string, { opener = '/usr/bin/open', timeoutMs = 5000 } = {}): Claude {
-  const claude = async (args: string[], cwd?: string) =>
-    (await run(bin, args, { cwd, timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: 10_000_000 })).stdout
+  const claude = async (args: string[], cwd?: string, timeout = timeoutMs) =>
+    (await run(bin, args, { cwd, timeout, killSignal: 'SIGKILL', maxBuffer: 10_000_000 })).stdout
 
   return {
     version: async () => (await claude(['--version'])).trim(),
@@ -43,6 +49,21 @@ export function createClaude(bin: string, { opener = '/usr/bin/open', timeoutMs 
       } catch (cause) {
         throw new OpenUnsupported('Could not open the session', { cause })
       }
+    },
+
+    async installPlugin(marketplaceDir) {
+      await claude(['plugin', 'marketplace', 'add', marketplaceDir], undefined, PLUGIN_TIMEOUT_MS)
+      await claude(['plugin', 'install', PLUGIN], undefined, PLUGIN_TIMEOUT_MS)
+    },
+
+    async removePlugin() {
+      await claude(['plugin', 'uninstall', PLUGIN], undefined, PLUGIN_TIMEOUT_MS)
+      await claude(['plugin', 'marketplace', 'remove', 'turnboard'], undefined, PLUGIN_TIMEOUT_MS)
+    },
+
+    async hasPlugin() {
+      const list = JSON.parse(await claude(['plugin', 'list', '--json'])) as { id?: unknown; enabled?: unknown }[]
+      return list.some((p) => p.id === PLUGIN && p.enabled === true)
     },
   }
 }

@@ -3,7 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
-  "scripts": { "typecheck": "tsc -p ." },
-  "dependencies": { "@turnboard/core": "workspace:*" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./claude": "./src/claude.ts",
+    "./paths": "./src/paths.ts",
+    "./settings": "./src/settings.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@turnboard/core": "workspace:*"
+  }
 }

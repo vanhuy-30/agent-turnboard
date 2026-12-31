@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { chmodSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
@@ -68,6 +69,10 @@ test('hooks.json calls the hook for every event the board uses', () => {
     'PermissionRequest', 'PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'UserPromptSubmit',
   ])
   for (const [group] of Object.values<[{ hooks: object[] }]>(hooks)) {
-    expect(group.hooks).toEqual([{ type: 'command', command: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/record.sh"', timeout: 1 }])
+    expect(group.hooks).toEqual([{ type: 'command', command: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/record.sh" 2>/dev/null || true', timeout: 1 }])
   }
+  // Sessions still open after an uninstall keep calling a hook that is gone.
+  const { command } = hooks.Stop[0].hooks[0]
+  const gone = spawnSync('/bin/sh', ['-c', command], { env: { CLAUDE_PLUGIN_ROOT: '/nowhere' }, encoding: 'utf8' })
+  expect([gone.status, gone.stdout, gone.stderr]).toEqual([0, '', ''])
 })

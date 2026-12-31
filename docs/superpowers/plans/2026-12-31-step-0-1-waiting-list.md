@@ -391,16 +391,16 @@ interface Engine { start(): Promise<void>; stop(): Promise<void>; board(): Board
 - Consumes: `main.ts`, `Claude.version`, `turnboardHome`
 - Produces: lệnh `turnboard install | start | stop | open | status | doctor | uninstall`; `buildPlist(o: { node: string; entry: string; home: string }): string`; `runDoctor(): Promise<Check[]>` với `Check = { id: string; ok: boolean; detail: string; fix?: string }`
 
-- [ ] **Step 1: Viết test (chưa đạt)** với `HOME` tạm, `claude` và `launchctl` giả:
+- [x] **Step 1: Viết test (chưa đạt)** với `HOME` tạm, `claude` và `launchctl` giả:
   - `install` tạo thư mục 0700, `token` 0600 dài 32 byte ngẫu nhiên, lưu đường dẫn tuyệt đối của `claude` vào `config.json`, cài plugin, hỏi tự chạy khi đăng nhập (mặc định có). Chạy lần hai không đổi token.
   - `buildPlist`: đường dẫn `node` tuyệt đối, `RunAtLoad`, tự bật lại khi crash nhưng không khi thoát bình thường, thoát ký tự XML đúng.
   - `doctor` báo riêng từng lỗi kèm cách sửa: không có `jq`, `node` trong plist không còn tồn tại, không tìm thấy `claude`, plugin chưa bật, daemon không chạy, cổng bận, spool còn file cũ hơn 1 phút.
   - `uninstall` gỡ plugin, dịch vụ và thư mục spool; hỏi riêng trước khi xóa dữ liệu, trả lời không thì `turnboard.db` còn nguyên.
   - Mọi câu chữ có ở cả hai ngôn ngữ.
-- [ ] **Step 2: Chạy** `pnpm test`. Mong đợi: FAIL.
-- [ ] **Step 3: Viết code.** Label dịch vụ `io.github.vanhuy-30.turnboard`. `open` mở `http://127.0.0.1:<port>/#t=<token>`; web đổi token lấy cookie rồi xóa phần `#`.
-- [ ] **Step 4: Chạy** `pnpm test`. Mong đợi: PASS.
-- [ ] **Step 5: Commit** `feat(cli): install, check and remove Turnboard`
+- [x] **Step 2: Chạy** `pnpm test`. Mong đợi: FAIL.
+- [x] **Step 3: Viết code.** Label dịch vụ `io.github.vanhuy-30.turnboard`. `open` mở `http://127.0.0.1:<port>/#t=<token>`; web đổi token lấy cookie rồi xóa phần `#`.
+- [x] **Step 4: Chạy** `pnpm test`. Mong đợi: PASS.
+- [x] **Step 5: Commit** `feat(cli): install, check and remove Turnboard`
 
 ### Task 12: Đóng gói, tài liệu, dùng thật
 

@@ -14,6 +14,9 @@ importers:
       '@types/node':
         specifier: ^22.20.8
         version: 22.20.8
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       eslint:
         specifier: ^10.17.0
         version: 10.17.0
@@ -26,6 +29,15 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(jsdom@31.3.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2))
+
+  packages/cli:
+    dependencies:
+      '@turnboard/core':
+        specifier: workspace:*
+        version: link:../core
+      '@turnboard/daemon':
+        specifier: workspace:*
+        version: link:../daemon
 
   packages/core: {}
 
