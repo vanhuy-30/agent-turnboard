@@ -143,16 +143,22 @@ type Turn = 'working' | 'needs_permission' | 'asking' | 'interrupted' | 'done_un
 type SessionKind = 'interactive' | 'scheduled' | 'subagent' | 'headless' | 'unknown'
 type SessionEvent = {
   sessionId: string; at: number; cwd: string; kind: SessionKind
-  type: 'started' | 'prompt' | 'permission_wait' | 'question_wait' | 'tool_start' | 'tool_end' | 'stopped' | 'ended'
+  type: 'started' | 'prompt' | 'auto_prompt' | 'permission_wait' | 'question_wait' | 'tool_start' | 'tool_end' | 'stopped' | 'ended'
   tool?: string; lastMessage?: string
+  hostSessionId?: string       // CLAUDE_CODE_HOST_SESSION_ID, để mở phiên
+  fromSubagent?: boolean       // payload có agent_id
+  subagentsRunning?: boolean   // Stop khi background_tasks còn loại subagent
 }
 type Session = {
   sessionId: string; cwd: string; title: string | null; kind: SessionKind
   turn: Turn; alive: boolean; since: number; startedAt: number; lastEventAt: number
   handledAt: number | null; excerpt: string | null; waitingTool: string | null
   pollMismatch: number
+  hostSessionId: string | null
+  heldQuestion: string | null  // câu hỏi còn treo khi agent con báo về
+  awaitingSubagents: boolean
 }
-type LiveSession = { sessionId: string; cwd: string; name: string | null; status: 'busy' | 'idle'; startedAt: number }
+type LiveSession = { sessionId: string; cwd: string; name: string | null; status: 'busy' | 'waiting' | 'idle'; startedAt: number }
 
 applyEvent(prev: Session | null, e: SessionEvent): Session
 reconcile(known: Session[], live: LiveSession[], now: number): Session[]
@@ -182,7 +188,15 @@ isWaiting(turn: Turn): boolean   // needs_permission, asking, interrupted, done_
 | `reconcile`: `asking`, không còn trong `live` | vẫn `asking`, `alive` = false |
 | `reconcile`: `working` nhưng `idle` một lần / hai lần liền | không đổi / `seen` |
 | `reconcile`: đang chờ nhưng `busy` một lần / hai lần liền | không đổi / `working` |
-| `reconcile`: phiên lạ, `busy` / `idle` | tạo mới `working` / `done_unseen` |
+| `reconcile`: phiên lạ, `busy` / `waiting` / `idle` | tạo mới `working` / `needs_permission` / `done_unseen` |
+| `reconcile`: `working` nhưng `waiting` hai lần liền | `needs_permission`, `waitingTool` null |
+| `reconcile`: chờ quyền hoặc chờ `AskUserQuestion`, nhưng `idle` hai lần liền | `seen` (người dùng đã bấm Esc) |
+| `reconcile`: `asking` bằng chữ (`waitingTool` null) và `idle` | vẫn `asking` |
+| `stopped` câu thường với `subagentsRunning` | `working`, `awaitingSubagents`; `idle` không đổi trạng thái này |
+| `asking` → `auto_prompt` → `stopped` câu thường | `asking`, `excerpt` là câu hỏi cũ |
+| `asking` → `prompt` → `stopped` câu thường | `done_unseen` |
+| đang chờ quyền, `tool_start` có `fromSubagent` | vẫn `needs_permission` |
+| `hostSessionId` có trong một sự kiện | giữ lại khi sự kiện sau không có |
 | `reconcile`: có `name` | cập nhật `title`; `name` null thì giữ tên cũ |
 
 - [ ] **Step 2: Chạy** `pnpm test session`. Mong đợi: FAIL.
@@ -233,12 +247,12 @@ formatWait(lang: Lang, ms: number): string   // "21 phút" / "21 min", "3 giờ"
 
 - [ ] **Step 1: Viết test cho `record.sh` (chưa đạt),** chạy bằng `sh` với `HOME` tạm:
   - Payload hợp lệ → đúng một file `.json`, quyền 0600, không còn file tạm.
-  - File chỉ có `session_id`, `cwd`, `hook_event_name`, `tool_name`, `agent_id`, `notification_type`, `last_assistant_message` (500 ký tự cuối) và các trường mà `0001` cho biết là cần để nhận loại phiên. **Không có `tool_input`, `tool_response`, `prompt`.**
+  - File chỉ có `session_id`, `cwd`, `hook_event_name`, `tool_name`, `agent_id`, `last_assistant_message` (500 ký tự cuối), `background_types` (mảng `type` của `background_tasks`), `auto_prompt` (đúng khi `prompt` bắt đầu bằng `<task-notification>`), và từ biến môi trường: `attended`, `host_session_id`. **Không có `tool_input`, `tool_response`, `prompt`.**
   - Không có thư mục spool, JSON hỏng, không có `jq`, ổ đĩa không ghi được → thoát 0, stdout rỗng.
   - 50 tiến trình cùng lúc → 50 file.
-- [ ] **Step 2: Viết test cho `parsePayload` (chưa đạt)** với từng fixture: đúng `type`, `tool`, `kind`. `PreToolUse` của `AskUserQuestion` → `question_wait`; `PreToolUse` khác → `tool_start`; `PostToolUse` và `PostToolUseFailure` → `tool_end`.
+- [ ] **Step 2: Viết test cho `parsePayload` (chưa đạt)** với từng fixture: đúng `type`, `tool`, `kind`. `PreToolUse` của `AskUserQuestion` → `question_wait`; `PermissionRequest` của `AskUserQuestion` cũng → `question_wait`, của công cụ khác → `permission_wait`; `attended` là `0` → `kind: 'headless'`; `PreToolUse` khác → `tool_start`; `PostToolUse` và `PostToolUseFailure` → `tool_end`.
 - [ ] **Step 3: Chạy** `pnpm test`. Mong đợi: FAIL.
-- [ ] **Step 4: Viết `record.sh`:** `umask 077`, `/usr/bin/jq -c` để rút gọn, ghi file tạm rồi `mv`. `hooks.json` đặt `timeout: 1` cho mọi sự kiện.
+- [ ] **Step 4: Viết `record.sh`:** `umask 077`, `/usr/bin/jq -c` để rút gọn, ghi file tạm rồi `mv`. `hooks.json` đặt `timeout: 1`, không đăng ký `Notification` và `SubagentStop` (không cần, xem `0001`).
 - [ ] **Step 5: Viết `parsePayload`.**
 - [ ] **Step 6: Chạy** `pnpm test`. Mong đợi: PASS.
 - [ ] **Step 7: Commit** `feat(plugin): record session events without slowing sessions`
@@ -284,20 +298,20 @@ turnboardHome(): string   // TURNBOARD_HOME hoặc ~/.turnboard
 
 ```ts
 createClaude(bin: string): Claude
-interface Claude { version(): Promise<string>; listSessions(): Promise<LiveSession[]>; open(sessionId: string, cwd: string): Promise<void> }
+interface Claude { version(): Promise<string>; listSessions(): Promise<LiveSession[]>; open(s: { sessionId: string; hostSessionId: string | null; cwd: string }): Promise<void> }
 createEngine(o: { store: Store; claude: Claude; spoolDir: string; now?: () => number }): Engine
 interface Engine { start(): Promise<void>; stop(): Promise<void>; board(): Board; markSeen(ids: string[]): void; open(id: string): Promise<void>; onChange(cb: (b: Board) => void): () => void }
 ```
 
 - [ ] **Step 1: Viết test (chưa đạt)** với `fake-claude.mjs`:
   - `listSessions` đọc đúng JSON; lệnh lỗi, quá 5 giây hoặc JSON hỏng → ném lỗi, và engine **giữ nguyên trạng thái**, không đánh dấu phiên là bị ngắt.
-  - `open` chạy bằng `execFile`, không qua shell, và từ chối mã phiên không phải UUID.
+  - `open`: có `hostSessionId` thì mở `claude://claude.ai/epitaxy/<mã>` bằng `/usr/bin/open`; không có thì `claude --desktop --resume <sessionId>`. Dùng `execFile`, không qua shell. Từ chối mã không khớp `^local_<UUID>$` hoặc UUID.
   - Khởi động: đọc spool cũ trước, đối chiếu sau.
   - `onChange` chỉ gọi khi nội dung bảng đổi.
   - Mỗi 15 giây đối chiếu một lần; lần trước chưa xong thì bỏ qua lần này. `purge` chạy lúc khởi động và mỗi 24 giờ.
   - Tắt và mở lại engine: phiên đang `asking` vẫn trên bảng.
 - [ ] **Step 2: Chạy** `pnpm test`. Mong đợi: FAIL.
-- [ ] **Step 3: Viết code.** Nếu câu 4 của `0001` không đạt, `open` ném `OpenUnsupported` và web hiện nút chép lệnh.
+- [ ] **Step 3: Viết code.** Lệnh mở lỗi thì ném `OpenUnsupported`, web hiện nút chép lệnh `claude --desktop --resume <mã>`.
 - [ ] **Step 4: Chạy** `pnpm test`. Mong đợi: PASS.
 - [ ] **Step 5: Commit** `feat(daemon): keep the board in step with running sessions`
 
@@ -400,4 +414,4 @@ interface Engine { start(): Promise<void>; stop(): Promise<void>; board(): Board
 - [ ] **Step 4: Chạy toàn bộ** `pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm build`. Mong đợi: PASS hết. Commit.
 - [ ] **Step 5: DỪNG, hỏi chủ dự án** trước khi cài lên máy thật, push, mở PR và phát hành `v0.1.0`.
 - [ ] **Step 6: Kiểm tra trên máy thật:** lặp lại tình huống a, b, c, d, f của Task 1 và xem bảng; tắt daemon rồi chạy một phiên, phiên không bị ảnh hưởng; khởi động lại máy, việc đang chờ vẫn còn.
-- [ ] **Step 7: Dùng thật một tuần.** Ghi lại mỗi lần phải tự tìm một phiên trong Desktop mà bảng không có. Đạt: 0 lần. Sau đó mới viết spec bước 2.
+- [ ] **Step 7: Dùng thật, song song với viết spec bước 2.** Ghi lại mỗi lần phải tự tìm một phiên trong Desktop mà bảng không có. Đạt: 0 lần.

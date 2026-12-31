@@ -65,7 +65,7 @@ Chọn A vì mục tiêu 1 và 4 cần một phần chạy nền và một bản
 
 Về giao diện, đã cân nhắc bảng ga tàu, chợ nổi, bếp đêm và 3D toàn phần. Chọn **bảng ga tàu, 2D với chiều sâu 3D nhẹ** vì đọc nhanh nhất, nhẹ máy và đúng nghĩa tên Turnboard.
 
-Đã có repo làm một phần: Claude Code Agent Monitor (theo dõi phiên), Simlock (máy ảo), Agent Orchestrator (chạy nhiều agent). Turnboard dùng Simlock, và khác hai repo còn lại ở chỗ: phân biệt "xong" với "đang hỏi", quy trình theo mức rủi ro, quyền tự quyết rõ ràng và bằng chứng khi xong.
+Đã có repo làm một phần: Claude Code Agent Monitor (theo dõi phiên), Simlock (máy ảo), Agent Orchestrator (chạy nhiều agent). Turnboard dùng Simlock, và khác hai repo còn lại ở chỗ: danh sách chỉ gồm việc cần bạn, quy trình theo mức rủi ro, quyền tự quyết rõ ràng và bằng chứng khi xong.
 
 ## 5. Kiến trúc
 
@@ -109,6 +109,8 @@ Câu 1 đến 4 làm trước bước 1, câu 5 trước bước 2, câu 6 trư�
 **Điểm dừng:** xong câu 1 đến 4 thì báo kết quả cho chủ dự án trước khi viết code sản phẩm. Phải bàn lại thiết kế, không tự dùng phương án thay thế, nếu: không nhận được sự kiện từ phiên Desktop bằng cả hai cách; hoặc không phân biệt được "đang hỏi" với "xong".
 
 ## 7. Bước 1: danh sách chờ
+
+**Cập nhật sau bước 0:** Claude Desktop đã tự đánh dấu phiên đang hỏi, kể cả câu hỏi viết bằng chữ. Vì vậy bước 1 làm gọn: giá trị riêng của nó là chỉ hiện việc cần bạn, kèm nội dung và thời gian chờ, và giữ lại phiên đã xong tới khi bạn bấm "Đã xem". Phần còn lại là nền cho bước 2. Chi tiết: `docs/decisions/0001-session-signals.md`.
 
 ### Trạng thái một phiên
 
@@ -168,7 +170,7 @@ Tiêu đề tab hiện số việc đang chờ, ví dụ `(2) Turnboard`. Không
 ### Xong bước 1 khi
 
 - Cài bằng không quá 2 lệnh, gỡ sạch bằng 1 lệnh; `turnboard doctor` chỉ ra được phần nào đang hỏng.
-- Một tuần dùng thật: mọi phiên đang chờ đều có trên bảng, và không phiên nào phải tự lục trong Desktop mới thấy.
+- Dùng thật song song với lúc viết spec bước 2, không chờ hết một tuần: mọi phiên đang chờ đều có trên bảng, và không phiên nào phải tự lục trong Desktop mới thấy.
 - Tắt daemon không ảnh hưởng gì tới phiên Claude Code.
 - Tắt Desktop, tắt daemon và khởi động lại máy đều không làm mất việc nào đang chờ.
 
