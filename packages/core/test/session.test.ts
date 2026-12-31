@@ -202,6 +202,11 @@ describe('reconcile', () => {
     expect(poll(s!, 2, live('idle')).turn).toBe('done_unseen')
   })
 
+  test('a status it does not know changes nothing', () => {
+    expect(poll(run(prompt), 3, live('unknown'))).toMatchObject({ turn: 'working', alive: true })
+    expect(reconcile([], [live('unknown')], 7000)).toEqual([])
+  })
+
   test('keeps the last known title', () => {
     const named = poll(run(asks), 1, live('idle'))
     expect(named.title).toBe('Fix login')

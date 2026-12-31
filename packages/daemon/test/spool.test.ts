@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { SessionEvent } from '@turnboard/core'
@@ -7,8 +7,11 @@ import { drainSpool, watchSpool } from '../src/spool'
 
 const newDir = () => mkdtempSync(join(tmpdir(), 'turnboard-'))
 function put(dir: string, name: string, seconds: number, content: unknown = { session_id: name, cwd: '/', hook_event_name: 'Stop' }) {
-  writeFileSync(join(dir, name), typeof content === 'string' ? content : JSON.stringify(content))
-  utimesSync(join(dir, name), seconds, seconds)
+  // Appears whole, as with the hook's `mv`.
+  const draft = join(dir, `draft-${name}`.replace('.json', ''))
+  writeFileSync(draft, typeof content === 'string' ? content : JSON.stringify(content))
+  utimesSync(draft, seconds, seconds)
+  renameSync(draft, join(dir, name))
 }
 const collect = () => {
   const events: SessionEvent[] = []

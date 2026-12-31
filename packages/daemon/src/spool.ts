@@ -1,4 +1,4 @@
-import { mkdirSync, watch } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { mkdir, readFile, readdir, rename, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { SessionEvent } from '@turnboard/core'
@@ -6,7 +6,7 @@ import { parsePayload } from './payload'
 
 const KEEP_BAD = 100
 const ABANDONED_AFTER_MS = 60_000
-const RESCAN_MS = 5000
+const SCAN_MS = 1000
 
 type OnEvent = (e: SessionEvent) => void
 
@@ -38,34 +38,24 @@ export async function drainSpool(dir: string, onEvent: OnEvent, isStopped = () =
   return handled
 }
 
+/** Looks every second. `fs.watch` misses events on macOS, so it would need this anyway. */
 export function watchSpool(dir: string, onEvent: OnEvent, onError: (error: unknown) => void = console.error): { stop(): void } {
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   let stopped = false
   let running = false
-  let again = false
 
   async function drain() {
-    if (running) {
-      again = true
-      return
-    }
+    if (running) return
     running = true
-    do {
-      again = false
-      await drainSpool(dir, onEvent, () => stopped).catch(onError)
-    } while (again && !stopped)
+    await drainSpool(dir, onEvent, () => stopped).catch(onError)
     running = false
   }
 
-  const watcher = watch(dir, () => void drain())
-  watcher.on('error', onError)
-  // fs.watch can miss changes.
-  const timer = setInterval(() => void drain(), RESCAN_MS)
+  const timer = setInterval(() => void drain(), SCAN_MS)
   void drain()
   return {
     stop() {
       stopped = true
-      watcher.close()
       clearInterval(timer)
     },
   }

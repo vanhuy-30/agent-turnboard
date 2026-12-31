@@ -55,6 +55,7 @@ export function reconcile(known: Session[], live: LiveSession[], now: number): S
     return unlessSame(s, l ? compare(s, l, now) : afterProcessGone({ ...s, alive: false, pollMismatch: 0 }, now))
   })
   for (const l of byId.values()) {
+    if (l.status === 'unknown') continue
     const turn = l.status === 'busy' ? 'working' : l.status === 'waiting' ? 'needs_permission' : 'done_unseen'
     result.push({ ...newSession(l.sessionId, l.cwd, now), title: l.name, startedAt: l.startedAt, turn, handledAt: null })
   }
@@ -123,6 +124,8 @@ function compare(s: Session, l: LiveSession, now: number): Session {
 /** The turn a poll suggests, or null when it agrees with what we have. */
 function turnFromPoll(s: Session, status: LiveSession['status']): Turn | null {
   switch (status) {
+    case 'unknown':
+      return null
     case 'busy':
       return s.turn === 'working' ? null : 'working'
     case 'waiting':

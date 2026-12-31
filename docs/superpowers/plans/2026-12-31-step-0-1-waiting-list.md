@@ -284,7 +284,7 @@ turnboardHome(): string   // TURNBOARD_HOME hoặc ~/.turnboard
   - Daemon tắt giữa lúc đọc: chỉ xóa file **sau** khi `onEvent` trả về, đọc lại không làm sai trạng thái.
   - `spool/bad/` giữ tối đa 100 file.
 - [ ] **Step 2: Chạy** `pnpm test`. Mong đợi: FAIL.
-- [ ] **Step 3: Viết code.** `node:sqlite`, chế độ WAL, bảng `sessions` và `meta(schema_version)`. `watchSpool` dùng `fs.watch`, cộng quét lại mỗi 5 giây vì `fs.watch` có thể bỏ sót.
+- [ ] **Step 3: Viết code.** `node:sqlite`, chế độ WAL, bảng `sessions` và `meta(schema_version)`. `watchSpool` quét thư mục mỗi giây (`fs.watch` trên macOS bỏ sót sự kiện).
 - [ ] **Step 4: Chạy** `pnpm test`. Mong đợi: PASS.
 - [ ] **Step 5: Commit** `feat(daemon): store sessions and drain the event spool`
 

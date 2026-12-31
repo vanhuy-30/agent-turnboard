@@ -53,6 +53,7 @@ export type LiveSession = {
   sessionId: string
   cwd: string
   name: string | null
-  status: 'busy' | 'waiting' | 'idle'
+  /** `unknown` is a status this version of Turnboard does not know. */
+  status: 'busy' | 'waiting' | 'idle' | 'unknown'
   startedAt: number
 }
