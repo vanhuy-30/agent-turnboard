@@ -1,5 +1,7 @@
 export * from './claude'
 export * from './engine'
+export * from './http'
+export * from './main'
 export * from './paths'
 export * from './payload'
 export * from './spool'

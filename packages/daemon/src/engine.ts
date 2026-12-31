@@ -6,6 +6,10 @@ import type { Store } from './store'
 const POLL_MS = 15_000
 const PURGE_MS = 86_400_000
 
+export class UnknownSession extends Error {
+  override message = 'Unknown session'
+}
+
 export interface Engine {
   start(): Promise<void>
   stop(): Promise<void>
@@ -89,7 +93,7 @@ export function createEngine(o: { store: Store; claude: Claude; spoolDir: string
     },
     async open(id) {
       const s = store.get(id)
-      if (!s) throw new Error('Unknown session')
+      if (!s) throw new UnknownSession()
       await claude.open({ sessionId: s.sessionId, hostSessionId: s.hostSessionId, cwd: s.cwd })
     },
     onChange(cb) {
