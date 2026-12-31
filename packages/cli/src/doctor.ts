@@ -34,6 +34,8 @@ export async function runDoctor(sys: System): Promise<Check[]> {
   if (version !== null) {
     const isOn = await claude.hasPlugin().catch(() => false)
     checks.push(check('plugin', isOn, isOn ? '' : text('doctor.off'), reinstall))
+    const canList = await claude.listSessions().then(() => true, () => false)
+    checks.push(check('sessions', canList, canList ? '' : text('doctor.no_list'), text('doctor.fix_update')))
   }
 
   const lost = lostServiceFile(sys)

@@ -8,6 +8,7 @@ const TYPES: Record<string, SessionEvent['type']> = {
   PostToolUse: 'tool_end',
   PostToolUseFailure: 'tool_end',
   Stop: 'stopped',
+  StopFailure: 'failed',
   SessionEnd: 'ended',
 }
 const KINDS: Record<string, SessionKind> = { '1': 'interactive', '0': 'headless' }
@@ -24,7 +25,7 @@ export function parsePayload(raw: unknown, at: number): SessionEvent | null {
   const event: SessionEvent = { sessionId, cwd, at, type, kind: KINDS[text(p.attended)] ?? 'unknown' }
   if (text(p.tool_name)) event.tool = text(p.tool_name)
   if (text(p.host_session_id)) event.hostSessionId = text(p.host_session_id)
-  if (text(p.agent_id)) event.fromSubagent = true
+  if (text(p.agent_id)) event.agentId = text(p.agent_id)
   if (type === 'stopped') {
     event.lastMessage = reopenCutCodeBlock(text(p.last_assistant_message))
     event.subagentsRunning = Array.isArray(p.background_types) && p.background_types.includes('subagent')
@@ -35,6 +36,7 @@ export function parsePayload(raw: unknown, at: number): SessionEvent | null {
 function eventType(p: Record<string, unknown>): SessionEvent['type'] | undefined {
   const name = text(p.hook_event_name)
   if (name === 'UserPromptSubmit' && p.auto_prompt === true) return 'auto_prompt'
+  if (name === 'Interrupt') return p.source === 'user' ? 'user_interrupt' : 'failed'
   // Its permission request opens the same prompt.
   if (p.tool_name === 'AskUserQuestion' && (name === 'PreToolUse' || name === 'PermissionRequest')) return 'question_wait'
   return Object.hasOwn(TYPES, name) ? TYPES[name] : undefined

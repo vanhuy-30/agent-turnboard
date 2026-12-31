@@ -30,8 +30,7 @@ export async function drainSpool(dir: string, onEvent: OnEvent, isStopped = () =
       handled++
     } else {
       await mkdir(join(dir, 'bad'), { recursive: true, mode: 0o700 })
-      await rename(path, join(dir, 'bad', name))
-      bad++
+      await rename(path, join(dir, 'bad', name)).then(() => bad++, () => {})
     }
   }
   if (bad > 0) await trimBad(join(dir, 'bad'))
@@ -43,11 +42,18 @@ export function watchSpool(dir: string, onEvent: OnEvent, onError: (error: unkno
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   let stopped = false
   let running = false
+  let lastProblem = ''
 
   async function drain() {
     if (running) return
     running = true
-    await drainSpool(dir, onEvent, () => stopped).catch(onError)
+    try {
+      await drainSpool(dir, onEvent, () => stopped)
+      lastProblem = ''
+    } catch (error) {
+      if (String(error) !== lastProblem) onError(error)
+      lastProblem = String(error)
+    }
     running = false
   }
 
@@ -75,9 +81,8 @@ async function list(dir: string): Promise<{ name: string; at: number }[]> {
 }
 
 async function readEvent(path: string, at: number): Promise<SessionEvent | null> {
-  const content = await readFile(path, 'utf8')
   try {
-    return parsePayload(JSON.parse(content), at)
+    return parsePayload(JSON.parse(await readFile(path, 'utf8')), at)
   } catch {
     return null
   }

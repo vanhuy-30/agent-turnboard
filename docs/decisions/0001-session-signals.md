@@ -17,7 +17,7 @@
 - `PermissionRequest` không có `tool_use_id`, chỉ có `tool_name`.
 - `AskUserQuestion` phát `PreToolUse` rồi `PermissionRequest` cùng tên. Cả hai là "đang hỏi", không phải "cần cấp quyền".
 - `Notification` loại `permission_prompt` tới sau khoảng 6 giây, chỉ là lặp lại. Không cần dùng.
-- Bấm Esc khi lệnh đang chạy **không phát sự kiện nào**. `claude agents` chuyển sang `idle` (2 trên 2 lần).
+- Bấm Esc khi lệnh đang chạy không phát sự kiện nào trong số các sự kiện máy ghi đã đăng ký (xem mục bổ sung). `claude agents` chuyển sang `idle` (2 trên 2 lần).
 - Từ chối quyền (1 lần) và Esc khi đang có ô xin quyền (1 lần) cũng vậy: không có sự kiện, chuyển từ `waiting` sang `idle`. Bản ghi phiên của hai trường hợp giống hệt nhau, nên không phân biệt được. Phiên dừng lại chờ người dùng gõ tiếp.
 - Hai lệnh gọi trong cùng một lượt, cùng cần quyền: Desktop hỏi lần lượt. `PreToolUse` và `PermissionRequest` của lệnh sau chỉ tới khi lệnh trước xong (1 lần).
 - Tắt Desktop phát `SessionEnd` (`reason: other`). Mở lại phát `SessionStart` với `source: resume`, cùng `session_id`, không có `Stop` nào mới (1 lần).
@@ -32,6 +32,15 @@
 - Các biến môi trường và link `claude://` này không thấy trong tài liệu chính thức; phải có phương án dự phòng.
 - Hook bản rút gọn, payload 1 MB: p95 từ 29 đến 98 ms qua ba lần đo; lần cao nhất trùng lúc máy đang bận.
 
+## Bổ sung sau khi đánh giá độc lập
+
+Theo tài liệu chính thức, chưa tự đo trên phiên thật:
+
+- `StopFailure` tới **thay cho** `Stop` khi lượt kết thúc vì lỗi API, như hết hạn mức hoặc máy chủ quá tải. Bảng hiện "Bị ngắt".
+- `Interrupt` (từ 2.1.335) tới khi bấm Esc hoặc từ chối quyền, với `source: user`. Phiên rời bảng. Nguồn khác thì hiện "Bị ngắt".
+- Vì Esc đã có tín hiệu riêng, phiên tự dưng `idle` hai lần liền được hiện là "Xong, chưa xem", không còn bị coi là đã xem.
+- `PermissionRequest` không có mã lệnh gọi, nên ô xin quyền chỉ hết khi đúng công cụ của đúng agent đó chạy xong, hoặc khi `claude agents` nói khác hai lần liền.
+
 ## Claude Desktop tự làm được gì
 
 Phiên kết thúc bằng câu hỏi viết bằng chữ được Desktop đánh dấu "cần trả lời", và dấu này **vẫn còn sau khi phiên được mở ra xem**, và cả sau khi tắt rồi mở lại Desktop. Spec từng giả định Desktop không phân biệt được trường hợp này; giả định đó sai.
@@ -41,5 +50,6 @@ Phiên kết thúc bằng câu hỏi viết bằng chữ được Desktop đánh
 - Phiên theo lịch: chưa biết `CLAUDE_CODE_SESSION_ATTENDED` là `0` hay `1`. Nếu là `0`, bản đầu sẽ ẩn cả phiên theo lịch đang cần quyền.
 - Tắt Desktop khi đang có ô xin quyền (mới thử với câu hỏi bằng chữ).
 - Hai công cụ thật sự chạy cùng lúc trong khi một cái chờ quyền. Code vẫn xử lý trường hợp này.
+- `StopFailure` và `Interrupt` trong phiên Desktop thật.
 - `claude --desktop --resume`, là cách mở dự phòng.
 - Số lần thử ít hơn kế hoạch ở vài tình huống; con số thật ghi ở từng dòng trên.

@@ -41,7 +41,9 @@ export function createEngine(o: { store: Store; claude: Pick<Claude, 'listSessio
   }
 
   function onEvent(e: SessionEvent) {
-    store.save(applyEvent(store.get(e.sessionId), e))
+    const s = applyEvent(store.get(e.sessionId), e)
+    // `claude agents` cannot tell that a script runs this one, so we have to remember it, but not its words.
+    store.save(s.kind === 'headless' ? { ...s, excerpt: null, heldQuestion: null } : s)
     publish()
   }
 
@@ -70,7 +72,7 @@ export function createEngine(o: { store: Store; claude: Pick<Claude, 'listSessio
   return {
     async start() {
       store.purge(now())
-      await drainSpool(spoolDir, onEvent)
+      await drainSpool(spoolDir, onEvent).catch((error) => console.error('Could not read session events:', error))
       await poll()
       spool = watchSpool(spoolDir, onEvent)
       timers.push(setInterval(() => void poll(), POLL_MS), setInterval(() => store.purge(now()), PURGE_MS))

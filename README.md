@@ -18,7 +18,7 @@ The tickets on the left always say the same in words, so you never have to read 
 
 ## Install
 
-You need macOS 15 or newer, Node 22.13 or newer, and Claude Code.
+You need macOS 15 or newer, Node 22.13 or newer, and Claude Code 2.1.335 or newer.
 
 ```bash
 npm install -g https://github.com/vanhuy-30/agent-turnboard/releases/download/v0.1.0/turnboard-0.1.0.tgz
@@ -54,8 +54,7 @@ Everything stays on your Mac. Turnboard keeps up to the last 500 characters of C
 
 ## Good to know
 
-- Turnboard only sees sessions on this Mac, not cloud sessions.
-- If you press Esc while Claude is working, the session can take up to 15 seconds to leave the stove.
+- Turnboard only sees sessions on this Mac, not cloud sessions. Scripts that run `claude -p` stay off the board, and scheduled sessions may too.
 - Whether Claude asks a question is judged from the end of its message, so now and then a question is shown as done. It still waits for you on the board.
 
 ## Develop

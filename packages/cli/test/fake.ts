@@ -21,7 +21,7 @@ export function fakeMac(over: Partial<System> = {}) {
   let loaded = false
   const printed: string[] = []
   const claude = {
-    version: vi.fn(async () => '2.1.358'), listSessions: vi.fn(), open: vi.fn(),
+    version: vi.fn(async () => '2.1.358'), listSessions: vi.fn<Claude['listSessions']>(async () => []), open: vi.fn(),
     installPlugin: vi.fn<Claude['installPlugin']>(async () => {}), removePlugin: vi.fn<Claude['removePlugin']>(async () => {}), hasPlugin: vi.fn(async () => true),
   }
   const sys: System = {

@@ -41,6 +41,24 @@ test('installing again updates the app and keeps the token, the port and the dat
   expect(mac.calls.filter((c) => /boot/.test(c)).map((c) => c.split(' ')[1])).toEqual(['bootstrap', 'bootout', 'bootstrap'])
 })
 
+test.each([
+  ['', '{"port":4747}', 4747],
+  ['short', 'not json', 4747],
+  ['a'.repeat(64), '{"port":"4748"}', 4748],
+  ['a'.repeat(64), '{"port":99999}', 4747],
+])('installing again repairs broken settings: token %j, config %j', async (token, config, port) => {
+  const mac = fakeMac()
+  const { home } = mac.sys
+  await main(['install'], mac.sys)
+  writeFileSync(join(home, 'token'), token)
+  writeFileSync(join(home, 'config.json'), config)
+  expect(await main(['install'], mac.sys)).toBe(0)
+  expect(JSON.parse(readFileSync(join(home, 'config.json'), 'utf8')).port).toBe(port)
+  const now = readFileSync(join(home, 'token'), 'utf8')
+  expect(now).toMatch(/^[0-9a-f]{64}$/)
+  if (token.length === 64) expect(now).toBe(token)
+})
+
 test('without starting at login, the service file stays out of LaunchAgents', async () => {
   const mac = fakeMac({ ask: async () => false })
   const { home, userHome } = mac.sys

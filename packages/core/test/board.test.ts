@@ -8,7 +8,7 @@ const NOW = 100 * DAY
 function session(id: string, turn: Turn, since: number, over: Partial<Session> = {}): Session {
   return {
     sessionId: id, cwd: '/Users/me/code/shop-app', title: id, kind: 'interactive', turn, alive: true, since,
-    startedAt: since, lastEventAt: since, handledAt: null, excerpt: null, waitingTool: null, pollMismatch: 0,
+    startedAt: since, lastEventAt: since, handledAt: null, excerpt: null, waitingTool: null, waitingAgent: null, pollMismatch: 0,
     hostSessionId: null, heldQuestion: null, awaitingSubagents: false, ...over,
   }
 }

@@ -42,10 +42,31 @@ describe('events', () => {
   test.each<[string, Step[], Turn]>([
     ['another tool ends', [{ type: 'tool_end', tool: 'Read' }], 'needs_permission'],
     ['the approved tool ends', [{ type: 'tool_end', tool: 'Bash' }], 'working'],
-    ['a new tool starts', [{ type: 'tool_start', tool: 'Read' }], 'working'],
-    ['a subagent starts a tool', [{ type: 'tool_start', tool: 'Read', fromSubagent: true }], 'needs_permission'],
+    ['a parallel tool starts', [{ type: 'tool_start', tool: 'Read' }], 'needs_permission'],
+    ['a subagent starts a tool', [{ type: 'tool_start', tool: 'Read', agentId: 'a1' }], 'needs_permission'],
+    ['Bash of a subagent ends', [{ type: 'tool_end', tool: 'Bash', agentId: 'a1' }], 'needs_permission'],
+    ['Claude answers', [done], 'done_unseen'],
   ])('while Bash waits for permission, %s', (_name, steps, turn) => {
     expect(run(prompt, bashWait, ...steps).turn).toBe(turn)
+  })
+
+  test('the prompt of a subagent goes only when that subagent goes on', () => {
+    const wait: Step = { ...bashWait, agentId: 'a1' }
+    for (const agentId of ['a2', undefined]) expect(run(prompt, wait, { type: 'tool_end', tool: 'Bash', agentId }).turn).toBe('needs_permission')
+    expect(run(prompt, wait, { type: 'tool_end', tool: 'Bash', agentId: 'a1' }).turn).toBe('working')
+  })
+
+  test('an API error stops the work and stays on the board', () => {
+    const s = run(prompt, { type: 'failed', lastMessage: 'API Error: Rate limit reached' })
+    expect(s).toMatchObject({ turn: 'interrupted', waitingTool: null })
+    expect(poll(s, 3, live('idle')).turn).toBe('interrupted')
+    expect(run(prompt, { type: 'failed', agentId: 'a1' }).turn).toBe('working')
+  })
+
+  test('Esc by the user is nobody waiting, a stop by something else is an interruption', () => {
+    expect(run(prompt, { type: 'user_interrupt' })).toMatchObject({ turn: 'seen', handledAt: 2000 })
+    expect(run(prompt, bashWait, { type: 'user_interrupt' })).toMatchObject({ turn: 'seen', waitingTool: null })
+    expect(run(prompt, { type: 'failed' }).turn).toBe('interrupted')
   })
 
   test('a question prompt asks until it is answered', () => {
@@ -116,10 +137,10 @@ describe('background subagents', () => {
   })
 
   test('a question stays asked while subagents work and report back', () => {
-    const working: Step = { type: 'tool_start', tool: 'Bash', fromSubagent: true }
+    const working: Step = { type: 'tool_start', tool: 'Bash', agentId: 'a1' }
     expect(run(prompt, { ...asks, subagentsRunning: true }, working).turn).toBe('asking')
     expect(run(prompt, asks, { type: 'auto_prompt' }, done)).toMatchObject({ turn: 'asking', excerpt: 'Keep the old button?' })
-    expect(run(prompt, asks, { ...bashWait, fromSubagent: true }, { type: 'tool_end', tool: 'Bash', fromSubagent: true }, done).turn).toBe('asking')
+    expect(run(prompt, asks, { ...bashWait, agentId: 'a1' }, { type: 'tool_end', tool: 'Bash', agentId: 'a1' }, done).turn).toBe('asking')
   })
 
   test('the user answering drops the held question', () => {
@@ -162,9 +183,9 @@ describe('reconcile', () => {
   })
 
   test.each<[string, Step[], LiveSession['status'], Turn, Turn]>([
-    ['Esc during work', [prompt], 'idle', 'working', 'seen'],
-    ['a denied permission', [prompt, bashWait], 'idle', 'needs_permission', 'seen'],
-    ['a dismissed question prompt', [prompt, questionWait], 'idle', 'asking', 'seen'],
+    ['work that stopped without a word', [prompt], 'idle', 'working', 'done_unseen'],
+    ['a permission prompt that went away', [prompt, bashWait], 'idle', 'needs_permission', 'done_unseen'],
+    ['a question prompt that went away', [prompt, questionWait], 'idle', 'asking', 'done_unseen'],
     ['a text question', [asks], 'idle', 'asking', 'asking'],
     ['an interruption', [prompt, { type: 'ended' }], 'idle', 'interrupted', 'interrupted'],
     ['a missed answer', [prompt, bashWait], 'busy', 'needs_permission', 'working'],
@@ -182,6 +203,25 @@ describe('reconcile', () => {
     s = poll(run(prompt), 1, live('idle'))
     s = applyEvent(s, { sessionId: 's1', cwd: '/', kind: 'interactive', type: 'tool_start', at: 200_000 })
     expect(reconcile([s], [live('idle')], 210_000)[0]!.turn).toBe('working')
+  })
+
+  test.each<[string, Step[], LiveSession['status'], Step, Turn]>([
+    ['a prompt nobody reported, beside a busy subagent', [prompt], 'waiting', { type: 'tool_end', tool: 'Read', agentId: 'a1' }, 'needs_permission'],
+    ['a denied permission Claude works around', [prompt, bashWait], 'busy', { type: 'tool_start', tool: 'Read' }, 'working'],
+  ])('polls get through between tool events: %s', (_name, steps, status, step, turn) => {
+    let s = run(...steps)
+    for (let i = 1; i <= 6; i++) {
+      s = reconcile([s], [live(status)], i * 100_000)[0]!
+      s = applyEvent(s, { sessionId: 's1', cwd: '/', kind: 'interactive', at: i * 100_000 + 1, ...step })
+    }
+    expect(s.turn).toBe(turn)
+  })
+
+  test('a prompt only the polls know stays until they say otherwise', () => {
+    const s = poll(run(prompt), 2, live('waiting'))
+    const after = applyEvent(s, { sessionId: 's1', cwd: '/', kind: 'interactive', type: 'tool_end', tool: 'Read', at: 200_000 })
+    expect(after).toMatchObject({ turn: 'needs_permission', waitingTool: null })
+    expect(reconcile(reconcile([after], [live('busy')], 210_000), [live('busy')], 225_000)[0]!.turn).toBe('working')
   })
 
   test('a poll that began before the last event says nothing', () => {

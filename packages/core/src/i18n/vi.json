@@ -76,5 +76,8 @@
   "doctor.port_taken": "cổng {port} thuộc về chương trình khác",
   "doctor.stale": "{n} sự kiện chờ hơn một phút",
   "doctor.off": "chưa cài hoặc đang tắt",
-  "doctor.ok": "Mọi thứ đều chạy tốt."
+  "doctor.ok": "Mọi thứ đều chạy tốt.",
+  "doctor.sessions": "Danh sách phiên đang chạy",
+  "doctor.no_list": "lệnh claude agents --json không chạy được",
+  "doctor.fix_update": "Cập nhật Claude Code, rồi chạy: turnboard doctor"
 }

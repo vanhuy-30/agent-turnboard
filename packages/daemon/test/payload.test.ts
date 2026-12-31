@@ -9,7 +9,7 @@ test.each([
   ['prompt', { type: 'prompt' }],
   ['prompt-from-subagent', { type: 'auto_prompt' }],
   ['tool-start', { type: 'tool_start', tool: 'Bash' }],
-  ['tool-start-subagent', { type: 'tool_start', tool: 'Bash', fromSubagent: true }],
+  ['tool-start-subagent', { type: 'tool_start', tool: 'Bash', agentId: expect.any(String) }],
   ['tool-end', { type: 'tool_end', tool: 'Bash' }],
   ['permission', { type: 'permission_wait', tool: 'Bash' }],
   ['question-start', { type: 'question_wait', tool: 'AskUserQuestion' }],
@@ -18,11 +18,17 @@ test.each([
   ['stop', { type: 'stopped', lastMessage: 'The login button works again.', subagentsRunning: false }],
   ['stop-question', { type: 'stopped', lastMessage: 'Keep the old button or remove it?' }],
   ['stop-subagent-running', { type: 'stopped', subagentsRunning: true }],
+  ['stop-failure', { type: 'failed' }],
+  ['interrupt', { type: 'user_interrupt' }],
   ['session-end', { type: 'ended' }],
 ])('%s', async (name, expected) => {
   expect(parsePayload(await recorded(name), 42)).toMatchObject({
     sessionId: '11111111-2222-4333-8444-555555555555', cwd: '/Users/me/code/shop-app', at: 42, ...expected,
   })
+})
+
+test('a stop by something other than the user is a failure', async () => {
+  expect(parsePayload(await recorded('interrupt', { source: 'session' }), 1)).toMatchObject({ type: 'failed' })
 })
 
 test('a failed tool has ended too', async () => {

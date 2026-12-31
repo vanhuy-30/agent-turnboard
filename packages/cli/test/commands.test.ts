@@ -72,6 +72,8 @@ test('doctor points at each broken part', async () => {
 
   claude.version.mockRejectedValueOnce(new Error('gone'))
   expect(await failing(mac)).toContain('claude')
+  claude.listSessions.mockRejectedValueOnce(new Error('unknown option --json'))
+  expect(await failing(mac)).toEqual(['sessions'])
   claude.hasPlugin.mockResolvedValueOnce(false)
   expect(await failing(mac)).toEqual(['plugin'])
 

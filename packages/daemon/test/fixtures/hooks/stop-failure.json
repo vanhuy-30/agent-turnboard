@@ -1,0 +1,7 @@
+{
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "cwd": "/Users/me/code/shop-app",
+  "hook_event_name": "StopFailure",
+  "error": "rate_limit",
+  "last_assistant_message": "API Error: Rate limit reached"
+}

@@ -19,7 +19,7 @@ test('never writes commands, tool output or what the user typed', async () => {
     const event = await recorded(name)
     expect(Object.keys(event).sort()).toEqual([
       'agent_id', 'attended', 'auto_prompt', 'background_types', 'cwd', 'hook_event_name', 'host_session_id',
-      'last_assistant_message', 'session_id', 'tool_name',
+      'last_assistant_message', 'session_id', 'source', 'tool_name',
     ])
     expect(JSON.stringify(event)).not.toMatch(/touch|secret|login/)
   }
@@ -66,7 +66,8 @@ test('50 hooks at once write 50 events', async () => {
 test('hooks.json calls the hook for every event the board uses', () => {
   const { hooks } = JSON.parse(readFileSync(join(import.meta.dirname, '../../../plugin/hooks/hooks.json'), 'utf8'))
   expect(Object.keys(hooks).sort()).toEqual([
-    'PermissionRequest', 'PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'UserPromptSubmit',
+    'Interrupt', 'PermissionRequest', 'PostToolUse', 'PostToolUseFailure', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'StopFailure',
+    'UserPromptSubmit',
   ])
   for (const [group] of Object.values<[{ hooks: object[] }]>(hooks)) {
     expect(group.hooks).toEqual([{ type: 'command', command: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/record.sh" 2>/dev/null || true', timeout: 1 }])

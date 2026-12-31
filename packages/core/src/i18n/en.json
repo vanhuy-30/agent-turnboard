@@ -76,5 +76,8 @@
   "doctor.port_taken": "port {port} belongs to another program",
   "doctor.stale": "{n} events have been waiting for over a minute",
   "doctor.off": "not installed or turned off",
-  "doctor.ok": "Everything works."
+  "doctor.ok": "Everything works.",
+  "doctor.sessions": "List of running sessions",
+  "doctor.no_list": "claude agents --json does not work",
+  "doctor.fix_update": "Update Claude Code, then run: turnboard doctor"
 }

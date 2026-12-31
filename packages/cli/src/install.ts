@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { chmodSync, cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { t, type MessageKey } from '@turnboard/core'
-import { DEFAULT_PORT, readSettings } from '@turnboard/daemon/settings'
+import { DEFAULT_PORT, isPort, isToken, readSettings } from '@turnboard/daemon/settings'
 import { removeServiceFiles, startService, stopService, writeService } from './service'
 import { exists, findOnPath, type System } from './system'
 
@@ -47,14 +47,26 @@ function prepareHome({ home }: System, claudeBin: string) {
     chmodSync(dir, 0o700)
   }
   const token = join(home, 'token')
-  if (!exists(token)) writeFileSync(token, randomBytes(32).toString('hex'), { mode: 0o600 })
+  if (!isToken(readText(token))) writeFileSync(token, randomBytes(32).toString('hex'), { mode: 0o600 })
   const config = join(home, 'config.json')
-  writeFileSync(config, JSON.stringify({ port: DEFAULT_PORT, ...readConfig(config), claudeBin }, null, 2), { mode: 0o600 })
+  const kept = readConfig(config)
+  const port = Number(kept.port ?? NaN)
+  writeFileSync(config, JSON.stringify({ ...kept, port: isPort(port) ? port : DEFAULT_PORT, claudeBin }, null, 2), { mode: 0o600 })
+  for (const file of [token, config]) chmodSync(file, 0o600)
 }
 
-function readConfig(file: string): object {
+function readText(file: string): string {
   try {
-    return JSON.parse(readFileSync(file, 'utf8'))
+    return readFileSync(file, 'utf8')
+  } catch {
+    return ''
+  }
+}
+
+function readConfig(file: string): Record<string, unknown> {
+  try {
+    const config: unknown = JSON.parse(readText(file))
+    return typeof config === 'object' && config !== null ? { ...config } : {}
   } catch {
     return {}
   }

@@ -9,7 +9,7 @@ tmp=$(mktemp "$spool/.tmp.XXXXXXXXXXXX") || exit 0
 if /usr/bin/jq -ce \
   --arg attended "${CLAUDE_CODE_SESSION_ATTENDED:-}" \
   --arg host "${CLAUDE_CODE_HOST_SESSION_ID:-}" '{
-    session_id, cwd, hook_event_name, tool_name, agent_id,
+    session_id, cwd, hook_event_name, tool_name, agent_id, source,
     last_assistant_message: ((.last_assistant_message // "") | .[-500:]),
     background_types: [(.background_tasks // [])[].type],
     auto_prompt: ((.prompt // "") | startswith("<task-notification>")),

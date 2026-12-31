@@ -20,7 +20,8 @@ Everything stays on your Mac, in `~/.turnboard/`, a folder only your user accoun
 
 - A session you have not dealt with stays until you do.
 - 30 days after you have dealt with it, it is deleted.
-- The small event files in `~/.turnboard/spool/` are deleted as soon as they are read, within about a second. While Turnboard is stopped they wait there.
+- Runs of `claude -p` from scripts are kept without any text, and deleted a day after they end.
+- The small event files in `~/.turnboard/spool/` are deleted as soon as they are read, within about a second. While Turnboard is stopped they wait there. A file Turnboard cannot make sense of moves to `spool/bad/`, which holds at most 100.
 
 **Who can read it**
 
@@ -49,7 +50,8 @@ Mọi thứ nằm trên máy bạn, trong `~/.turnboard/`, thư mục mà chỉ 
 
 - Phiên bạn chưa xử lý thì giữ cho tới khi bạn xử lý.
 - Sau khi xử lý 30 ngày thì xóa.
-- File sự kiện nhỏ trong `~/.turnboard/spool/` bị xóa ngay khi đọc xong, trong khoảng một giây. Lúc Turnboard dừng, chúng nằm chờ ở đó.
+- Lệnh `claude -p` chạy từ script được ghi lại mà không kèm nội dung, và xóa sau khi kết thúc một ngày.
+- File sự kiện nhỏ trong `~/.turnboard/spool/` bị xóa ngay khi đọc xong, trong khoảng một giây. Lúc Turnboard dừng, chúng nằm chờ ở đó. File Turnboard không hiểu được chuyển vào `spool/bad/`, tối đa 100 file.
 
 **Ai đọc được**
 

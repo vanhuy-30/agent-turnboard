@@ -18,7 +18,7 @@ Phiếu bên trái luôn ghi lại đúng những điều đó bằng chữ, nê
 
 ## Cài đặt
 
-Cần macOS 15 trở lên, Node 22.13 trở lên và Claude Code.
+Cần macOS 15 trở lên, Node 22.13 trở lên và Claude Code 2.1.335 trở lên.
 
 ```bash
 npm install -g https://github.com/vanhuy-30/agent-turnboard/releases/download/v0.1.0/turnboard-0.1.0.tgz
@@ -54,8 +54,7 @@ Mọi thứ nằm trên máy bạn. Turnboard lưu tối đa 500 ký tự cuối
 
 ## Nên biết
 
-- Turnboard chỉ thấy phiên trên máy này, không thấy phiên trên cloud.
-- Bấm Esc khi Claude đang chạy thì có thể mất tới 15 giây phiên mới rời bếp.
+- Turnboard chỉ thấy phiên trên máy này, không thấy phiên trên cloud. Lệnh `claude -p` chạy từ script không hiện trên bảng, phiên theo lịch cũng có thể không hiện.
 - Turnboard đoán Claude có đang hỏi hay không từ phần cuối tin nhắn, nên thỉnh thoảng một câu hỏi được hiện là đã xong. Phiên đó vẫn nằm trong danh sách chờ bạn.
 
 ## Phát triển

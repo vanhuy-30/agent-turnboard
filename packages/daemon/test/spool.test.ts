@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { SessionEvent } from '@turnboard/core'
@@ -41,6 +41,26 @@ test('sets broken files aside and goes on', async () => {
   expect(await drainSpool(dir, add)).toBe(1)
   expect(events).toHaveLength(1)
   expect(readdirSync(join(dir, 'bad')).sort()).toEqual(['a.json', 'b.json'])
+})
+
+test('a file it may not read does not hold up the others', async () => {
+  const dir = newDir()
+  put(dir, 'a.json', 1)
+  chmodSync(join(dir, 'a.json'), 0o000)
+  put(dir, 'b.json', 2)
+  const { events, add } = collect()
+  expect(await drainSpool(dir, add)).toBe(1)
+  expect(events.map((e) => e.sessionId)).toEqual(['b.json'])
+  expect(readdirSync(dir)).toEqual(['bad'])
+})
+
+test('a failure that goes on is reported once', async () => {
+  const dir = newDir()
+  const errors: unknown[] = []
+  watcher = watchSpool(dir, () => { throw new Error('disk full') }, (error) => errors.push(error))
+  put(dir, 'a.json', 1)
+  await new Promise((r) => setTimeout(r, 2500))
+  expect(errors).toHaveLength(1)
 })
 
 test('keeps at most 100 broken files, the newest', async () => {

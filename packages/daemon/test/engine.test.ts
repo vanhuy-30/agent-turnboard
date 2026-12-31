@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, renameSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, renameSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Board, LiveSession } from '@turnboard/core'
@@ -65,6 +65,22 @@ test('reads missed events before it looks at live sessions', async () => {
   put('Stop', 2000, asks)
   listing = async () => [live('idle')]
   expect((await open()).board().waiting).toMatchObject([{ turn: 'asking', since: 2000, title: 'Fix login', excerpt: 'Keep it?' }])
+})
+
+test('starts even when the events cannot be read', async () => {
+  chmodSync(join(home, 'spool'), 0o000)
+  expect(turns((await open()).board())).toEqual([])
+  chmodSync(join(home, 'spool'), 0o700)
+  put('Stop', 2000, asks)
+  await vi.waitFor(() => { vi.advanceTimersByTime(1000); expect(turns(engine!.board())).toEqual(['asking']) }, 2000)
+})
+
+test('keeps no words of a session that a script runs', async () => {
+  put('Stop', 2000, { ...asks, attended: '0' })
+  await (await open()).stop()
+  const s = openStore(join(home, 'turnboard.db'))
+  expect(s.get('s1')).toMatchObject({ kind: 'headless', excerpt: null, heldQuestion: null })
+  s.close()
 })
 
 test('a waiting session is still there after a restart', async () => {

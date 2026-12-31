@@ -16,12 +16,17 @@ export type SessionEvent = {
     | 'tool_start'
     | 'tool_end'
     | 'stopped'
+    /** The turn ended without an answer: an API error, or something other than the user stopped it. */
+    | 'failed'
+    /** The user pressed Esc or denied a permission. */
+    | 'user_interrupt'
     | 'ended'
   tool?: string
   lastMessage?: string
   /** Claude Desktop's own id for the session, needed to open it. */
   hostSessionId?: string
-  fromSubagent?: boolean
+  /** The subagent this happened in. Absent for the main conversation. */
+  agentId?: string
   subagentsRunning?: boolean
 }
 
@@ -41,6 +46,8 @@ export type Session = {
   excerpt: string | null
   /** Tool behind an open permission or question prompt. Null for a question asked in plain text. */
   waitingTool: string | null
+  /** Subagent that opened that prompt. Null for the main conversation. */
+  waitingAgent: string | null
   /** Consecutive polls that disagree with `turn`. */
   pollMismatch: number
   hostSessionId: string | null

@@ -8,7 +8,7 @@ import { openStore } from '../src/store'
 const DAY = 86_400_000
 const session = (id: string, over: Partial<Session> = {}): Session => ({
   sessionId: id, cwd: '/code/shop-app', title: 'Sửa "nút" 👍', kind: 'interactive', turn: 'asking', alive: true, since: 1.5,
-  startedAt: 1, lastEventAt: 2, handledAt: null, excerpt: "it's?", waitingTool: null, pollMismatch: 1,
+  startedAt: 1, lastEventAt: 2, handledAt: null, excerpt: "it's?", waitingTool: null, waitingAgent: null, pollMismatch: 1,
   hostSessionId: 'local_1', heldQuestion: null, awaitingSubagents: false, ...over,
 })
 const dbFile = () => join(mkdtempSync(join(tmpdir(), 'turnboard-')), 'turnboard.db')
@@ -43,6 +43,8 @@ test('purge drops sessions handled more than 30 days ago, never waiting ones', (
   store.save(session('gone', { turn: 'seen', handledAt: now - 30 * DAY - 1 }))
   store.save(session('waiting', { since: now - 60 * DAY }))
   store.save(session('running', { turn: 'working', handledAt: now - 40 * DAY }))
+  store.save(session('script', { kind: 'headless', turn: 'done_unseen', alive: false, lastEventAt: now - DAY - 1 }))
+  store.save(session('running', { kind: 'headless', turn: 'working', lastEventAt: now - 2 * DAY }))
   store.purge(now)
   expect(store.all().map((s) => s.sessionId).sort()).toEqual(['edge', 'running', 'waiting'])
   expect(store.get('waiting')!.excerpt).toBe("it's?")
