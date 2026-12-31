@@ -15,8 +15,7 @@ let listing: () => Promise<LiveSession[]>
 let lists: number
 let opened: unknown[]
 
-const claude: Claude = {
-  version: async () => 'fake',
+const claude: Pick<Claude, 'listSessions' | 'open'> = {
   listSessions: () => { lists++; return listing() },
   open: async (s) => void opened.push(s),
 }

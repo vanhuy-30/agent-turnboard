@@ -407,10 +407,10 @@ interface Engine { start(): Promise<void>; stop(): Promise<void>; board(): Board
 **Files:**
 - Create: `scripts/pack.mjs`, `.github/workflows/ci.yml`, `README.md`, `README.vi.md`, `LICENSE`, `CHANGELOG.md`, `docs/privacy.md`
 
-- [ ] **Step 1: `pnpm pack:release`** gói CLI, daemon, web, plugin thành một file `turnboard-<version>.tgz` không có thư viện cần cài thêm. Test: cài file đó vào thư mục tạm, `turnboard --version` chạy và mọi file cần có đều nằm trong gói.
-- [ ] **Step 2: CI trên macOS:** typecheck, lint, test, e2e, build, đóng gói, Node 22 và 24.
-- [ ] **Step 3: README hai ngôn ngữ:** Turnboard làm gì, ảnh thật với dữ liệu bịa, cài bằng 2 lệnh (`npm i -g <link bản phát hành>` và `turnboard install`), dữ liệu nào được lưu, cách gỡ. `LICENSE` là MIT.
-- [ ] **Step 4: Chạy toàn bộ** `pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm build`. Mong đợi: PASS hết. Commit.
+- [x] **Step 1: `pnpm pack:release`** gói CLI, daemon, web, plugin thành một file `turnboard-<version>.tgz` không có thư viện cần cài thêm. Test: cài file đó vào thư mục tạm, `turnboard --version` chạy và mọi file cần có đều nằm trong gói.
+- [x] **Step 2: CI trên macOS:** typecheck, lint, test, e2e, build, đóng gói, Node 22 và 24.
+- [x] **Step 3: README hai ngôn ngữ:** Turnboard làm gì, ảnh thật với dữ liệu bịa, cài bằng 2 lệnh (`npm i -g <link bản phát hành>` và `turnboard install`), dữ liệu nào được lưu, cách gỡ. `LICENSE` là MIT.
+- [x] **Step 4: Chạy toàn bộ** `pnpm typecheck && pnpm lint && pnpm test && pnpm e2e && pnpm build`. Mong đợi: PASS hết. Commit.
 - [ ] **Step 5: DỪNG, hỏi chủ dự án** trước khi cài lên máy thật, push, mở PR và phát hành `v0.1.0`.
 - [ ] **Step 6: Kiểm tra trên máy thật:** lặp lại tình huống a, b, c, d, f của Task 1 và xem bảng; tắt daemon rồi chạy một phiên, phiên không bị ảnh hưởng; khởi động lại máy, việc đang chờ vẫn còn.
 - [ ] **Step 7: Dùng thật, song song với viết spec bước 2.** Ghi lại mỗi lần phải tự tìm một phiên trong Desktop mà bảng không có. Đạt: 0 lần.
