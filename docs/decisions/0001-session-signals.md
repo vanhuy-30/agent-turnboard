@@ -34,7 +34,7 @@
 
 ## Bổ sung sau khi đánh giá độc lập
 
-Theo tài liệu chính thức, chưa tự đo trên phiên thật:
+Theo tài liệu chính thức, và đã thử mỗi loại một lần trên phiên terminal thật (2.1.358): bảng đổi trong khoảng 1 đến 2 giây.
 
 - `StopFailure` tới **thay cho** `Stop` khi lượt kết thúc vì lỗi API, như hết hạn mức hoặc máy chủ quá tải. Bảng hiện "Bị ngắt".
 - `Interrupt` (từ 2.1.335) tới khi bấm Esc hoặc từ chối quyền, với `source: user`. Phiên rời bảng. Nguồn khác thì hiện "Bị ngắt".
@@ -50,6 +50,6 @@ Phiên kết thúc bằng câu hỏi viết bằng chữ được Desktop đánh
 - Phiên theo lịch: chưa biết `CLAUDE_CODE_SESSION_ATTENDED` là `0` hay `1`. Nếu là `0`, bản đầu sẽ ẩn cả phiên theo lịch đang cần quyền.
 - Tắt Desktop khi đang có ô xin quyền (mới thử với câu hỏi bằng chữ).
 - Hai công cụ thật sự chạy cùng lúc trong khi một cái chờ quyền. Code vẫn xử lý trường hợp này.
-- `StopFailure` và `Interrupt` trong phiên Desktop thật.
+- `StopFailure` và `Interrupt` trong phiên Desktop (mới thử ở terminal).
 - `claude --desktop --resume`, là cách mở dự phòng.
 - Số lần thử ít hơn kế hoạch ở vài tình huống; con số thật ghi ở từng dòng trên.
