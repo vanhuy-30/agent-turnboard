@@ -10,11 +10,11 @@ test('both languages have the same keys and variables', () => {
 })
 
 test.each<[MessageKey, string, string]>([
-  ['turn.needs_permission', 'NEEDS APPROVAL', 'CẦN CẤP QUYỀN'],
-  ['turn.asking', 'ASKING YOU', 'ĐANG HỎI'],
-  ['turn.interrupted', 'INTERRUPTED', 'BỊ NGẮT'],
-  ['turn.done_unseen', 'DONE, UNSEEN', 'XONG, CHƯA XEM'],
-  ['turn.working', 'RUNNING', 'ĐANG CHẠY'],
+  ['turn.needs_permission', 'Needs approval', 'Cần cấp quyền'],
+  ['turn.asking', 'Asking you', 'Đang hỏi'],
+  ['turn.interrupted', 'Interrupted', 'Bị ngắt'],
+  ['turn.done_unseen', 'Done, unseen', 'Xong, chưa xem'],
+  ['turn.working', 'Running', 'Đang chạy'],
 ])('%s', (key, english, vietnamese) => {
   expect(t('en', key)).toBe(english)
   expect(t('vi', key)).toBe(vietnamese)

@@ -365,7 +365,7 @@ interface Engine { start(): Promise<void>; stop(): Promise<void>; board(): Board
 - Consumes: các đường HTTP của Task 8; `Board`, `Row`, `t`, `formatWait` của Task 4; hình đã duyệt ở Task 9
 - Produces: `packages/web/dist/` cho `webRoot`; `pickChefs(board: Board, places: number): { rows: Row[]; outside: number }`; `assignNumbers(previous: Map<string, number>, ids: string[]): Map<string, number>`; `createWorld(host: HTMLElement, onSelect: (id: string | null) => void): World`
 
-- [ ] **Step 1: Viết test (chưa đạt):**
+- [x] **Step 1: Viết test (chưa đạt):**
   - Tiêu đề tab là `(2) Turnboard` khi `waiting` có 2 dòng, `Turnboard` khi 0. `old` không tính.
   - `title` là `<img src=x onerror=alert(1)>` hiện nguyên văn.
   - `pickChefs`: việc gấp, rồi đang chạy, rồi xong chưa xem; không lấy `old`; số còn lại vào `outside`.
@@ -374,12 +374,12 @@ interface Engine { start(): Promise<void>; stop(): Promise<void>; board(): Board
   - "Đã xem" cho một phiếu, cho cả nhóm "Xong, chưa xem" và cho "Việc cũ" gọi `POST /api/seen` đúng `ids`.
   - `open` trả 501 → hiện nút chép lệnh. Mất kết nối SSE → hiện "Mất kết nối", tự nối lại. 401 → chỉ cách mở lại.
   - Không tạo được cảnh 3D → phiếu vẫn dùng được.
-- [ ] **Step 2: Chạy** `pnpm test`. Mong đợi: FAIL.
-- [ ] **Step 3: Viết giao diện** theo bản mẫu. Đầu bếp `i` ra đúng chỗ `i` ở quầy, nằm giữa hai bếp phía sau, để không che nhau. Font đóng gói kèm, có đủ dấu tiếng Việt. Ngôn ngữ mặc định theo trình duyệt, lưu lựa chọn. Chuông mặc định tắt. Phần 3D tải sau phiếu.
-- [ ] **Step 4: Viết e2e** với daemon thật và `fake-claude`: thả một file vào spool → phiếu hiện trong 2 giây; bấm "Đã xem" → phiếu biến mất và không trở lại khi tải lại trang. Chạy axe, không lỗi nghiêm trọng, ở cả hai ngôn ngữ.
-- [ ] **Step 5: Đo lúc rảnh:** để yên quá 30 giây thì không còn khung hình nào được yêu cầu, kể cả khi phút đổi.
-- [ ] **Step 6: Chạy** `pnpm test && pnpm e2e`. Mong đợi: PASS.
-- [ ] **Step 7: Commit** `feat(web): show sessions as a small 3D restaurant`
+- [x] **Step 2: Chạy** `pnpm test`. Mong đợi: FAIL.
+- [x] **Step 3: Viết giao diện** theo bản mẫu. Đầu bếp `i` ra đúng chỗ `i` ở quầy, nằm giữa hai bếp phía sau, để không che nhau. Font đóng gói kèm, có đủ dấu tiếng Việt. Ngôn ngữ mặc định theo trình duyệt, lưu lựa chọn. Chuông mặc định tắt. Phần 3D tải sau phiếu.
+- [x] **Step 4: Viết e2e** với daemon thật và `fake-claude`: thả một file vào spool → phiếu hiện trong 2 giây; bấm "Đã xem" → phiếu biến mất và không trở lại khi tải lại trang. Chạy axe, không lỗi nghiêm trọng, ở cả hai ngôn ngữ.
+- [x] **Step 5: Đo lúc rảnh:** để yên quá 30 giây thì không còn khung hình nào được yêu cầu, kể cả khi phút đổi.
+- [x] **Step 6: Chạy** `pnpm test && pnpm e2e`. Mong đợi: PASS.
+- [x] **Step 7: Commit** `feat(web): show sessions as a small 3D restaurant`
 
 ### Task 11: Cài, chạy, kiểm tra, gỡ
 
