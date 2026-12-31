@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Một bảng ga tàu chạy trên máy, luôn cho biết phiên Claude Code nào đang chờ người dùng và chờ điều gì.
+**Goal:** Một trang chạy trên máy, hiện như một quán ăn 3D, luôn cho biết phiên Claude Code nào đang chờ người dùng và chờ điều gì.
 
 **Architecture:** Hook của plugin chỉ ghi sự kiện đã rút gọn vào `~/.turnboard/spool/`. Daemon đọc thư mục đó, đối chiếu với `claude agents --json`, áp luật thuần trong `core`, lưu SQLite và phục vụ trang web ở `127.0.0.1`.
 
-**Tech Stack:** TypeScript, Node ≥ 22.13, pnpm workspace, `node:sqlite`, `node:http`, React + Vite, Vitest, Playwright, esbuild. Hook: `sh` + `/usr/bin/jq`.
+**Tech Stack:** TypeScript, Node ≥ 22.13, pnpm workspace, `node:sqlite`, `node:http`, React + Vite, three.js, Vitest, Playwright, esbuild. Hook: `sh` + `/usr/bin/jq`.
 
 **Spec:** [2026-12-31-turnboard-design.md](../specs/2026-12-31-turnboard-design.md)
 
@@ -39,10 +39,10 @@
 ```
 packages/core/src/     types.ts  message.ts  session.ts  board.ts  i18n/{index.ts,en.json,vi.json}
 packages/daemon/src/   paths.ts  payload.ts  spool.ts  store.ts  claude.ts  engine.ts  http.ts  main.ts
-packages/web/src/      api.ts  App.tsx  board/{Board,Row,Flap,Detail,Station}.tsx  styles/
+packages/web/src/      api.ts  App.tsx  tickets/  kitchen/{pickChefs,room,stove,chef,world}.ts  style.css
 packages/cli/src/      index.ts  install.ts  launchd.ts  doctor.ts
 plugin/                .claude-plugin/plugin.json  hooks/hooks.json  hooks/record.sh
-experiments/           recorder/  board-prototype/      (bỏ đi được, không đóng gói)
+experiments/           recorder/      (bỏ đi được, không đóng gói)
 docs/decisions/        0001-session-signals.md
 ```
 
@@ -349,40 +349,37 @@ interface Engine { start(): Promise<void>; stop(): Promise<void>; board(): Board
 - [ ] **Step 4: Chạy** `pnpm test`. Mong đợi: PASS.
 - [ ] **Step 5: Commit** `feat(daemon): serve the board to this machine only`
 
-### Task 9: Bản mẫu bảng ga tàu
+### Task 9: Bản mẫu
 
-**Files:**
-- Create: `experiments/board-prototype/index.html` (dữ liệu bịa, mở trực tiếp được)
-
-- [ ] **Step 1: Dùng skill `frontend-design:frontend-design`** rồi làm bản mẫu có: bảng với đủ 5 trạng thái, ô lật khi đổi dữ liệu, chi tiết một dòng, sân ga yên tĩnh theo 4 buổi, nút đổi VI/EN, nút giả lập "có phiên mới cần bạn".
-- [ ] **Step 2: Kiểm tra** ở rộng 1440 và 420 px, có và không giảm chuyển động, dấu tiếng Việt trên ô lật không bị cắt.
-- [ ] **Step 3: DỪNG, đưa chủ dự án duyệt hình.** Sửa tới khi được duyệt, rồi commit.
+- [x] **Step 1: Làm bản mẫu** với dữ liệu bịa. Hai bản phẳng (bảng ga tàu, đoàn tàu) không được chọn; bản quán ăn 3D được duyệt ngày 2026-12-31.
+- [x] **Step 2: Kiểm tra** ở 1862, 1440 và 420 px, bàn phím, giảm chuyển động, cảnh đứng yên khi không có gì đổi.
+- [x] **Step 3: Chủ dự án duyệt hình.** Code của bản mẫu được viết lại trong `packages/web`; bản mẫu không vào git.
 
 ### Task 10: Web thật
 
 **Files:**
 - Create: `packages/web/` như cấu trúc file ở trên
-- Test: `packages/web/test/*.test.tsx`, `packages/web/e2e/board.spec.ts`
+- Test: `packages/web/test/*.test.{ts,tsx}`, `packages/web/e2e/board.spec.ts`
 
 **Interfaces:**
 - Consumes: các đường HTTP của Task 8; `Board`, `Row`, `t`, `formatWait` của Task 4; hình đã duyệt ở Task 9
-- Produces: `packages/web/dist/` cho `webRoot`
+- Produces: `packages/web/dist/` cho `webRoot`; `pickChefs(board: Board, places: number): { rows: Row[]; outside: number }`; `assignNumbers(previous: Map<string, number>, ids: string[]): Map<string, number>`; `createWorld(host: HTMLElement, onSelect: (id: string | null) => void): World`
 
 - [ ] **Step 1: Viết test (chưa đạt):**
   - Tiêu đề tab là `(2) Turnboard` khi `waiting` có 2 dòng, `Turnboard` khi 0. `old` không tính.
-  - `title` là `<img src=x onerror=alert(1)>` hiện nguyên văn. `👨‍👩‍👧` và `ế` dạng tổ hợp nằm trọn trong một ô.
-  - `Flap` chỉ lật khi giá trị đổi; giảm chuyển động thì không có animation.
-  - Trình đọc màn hình đọc cả chữ của dòng; từng ô `aria-hidden`.
-  - Bàn phím: mũi tên chọn dòng, Enter mở chi tiết, Esc đóng và trả tiêu điểm về dòng.
-  - "Đã xem" cho một dòng, cho cả nhóm "Xong, chưa xem" và cho "Việc cũ" gọi `POST /api/seen` đúng `ids`.
-  - `open` trả 501 → hiện nút chép lệnh. Mất kết nối SSE → hiện "Mất kết nối", tự nối lại.
-  - Không có việc chờ → hiện `Station`.
+  - `title` là `<img src=x onerror=alert(1)>` hiện nguyên văn.
+  - `pickChefs`: việc gấp, rồi đang chạy, rồi xong chưa xem; không lấy `old`; số còn lại vào `outside`.
+  - `assignNumbers`: số của một phiên không đổi khi phiên khác tới hoặc rời; số trống nhỏ nhất được dùng lại.
+  - Bàn phím: mũi tên chọn phiếu, Enter mở, Esc đóng và trả tiêu điểm về phiếu. Phiếu biến mất thì tiêu điểm sang phiếu còn lại.
+  - "Đã xem" cho một phiếu, cho cả nhóm "Xong, chưa xem" và cho "Việc cũ" gọi `POST /api/seen` đúng `ids`.
+  - `open` trả 501 → hiện nút chép lệnh. Mất kết nối SSE → hiện "Mất kết nối", tự nối lại. 401 → chỉ cách mở lại.
+  - Không tạo được cảnh 3D → phiếu vẫn dùng được.
 - [ ] **Step 2: Chạy** `pnpm test`. Mong đợi: FAIL.
-- [ ] **Step 3: Viết giao diện** theo bản mẫu. Font đóng gói kèm, có đủ dấu tiếng Việt. Ngôn ngữ mặc định theo trình duyệt, lưu lựa chọn. Tiếng lật mặc định tắt.
-- [ ] **Step 4: Viết e2e** với daemon thật và `fake-claude`: thả một file vào spool → dòng hiện trong 2 giây; bấm "Đã xem" → dòng biến mất và không trở lại khi tải lại trang. Chạy axe, không lỗi nghiêm trọng, ở cả hai ngôn ngữ.
-- [ ] **Step 5: Đo lúc rảnh:** mở trang 60 giây không có sự kiện, không có khung hình nào được vẽ do animation.
+- [ ] **Step 3: Viết giao diện** theo bản mẫu. Đầu bếp `i` ra đúng chỗ `i` ở quầy, nằm giữa hai bếp phía sau, để không che nhau. Font đóng gói kèm, có đủ dấu tiếng Việt. Ngôn ngữ mặc định theo trình duyệt, lưu lựa chọn. Chuông mặc định tắt. Phần 3D tải sau phiếu.
+- [ ] **Step 4: Viết e2e** với daemon thật và `fake-claude`: thả một file vào spool → phiếu hiện trong 2 giây; bấm "Đã xem" → phiếu biến mất và không trở lại khi tải lại trang. Chạy axe, không lỗi nghiêm trọng, ở cả hai ngôn ngữ.
+- [ ] **Step 5: Đo lúc rảnh:** để yên quá 30 giây thì không còn khung hình nào được yêu cầu, kể cả khi phút đổi.
 - [ ] **Step 6: Chạy** `pnpm test && pnpm e2e`. Mong đợi: PASS.
-- [ ] **Step 7: Commit** `feat(web): departure board`
+- [ ] **Step 7: Commit** `feat(web): show sessions as a small 3D restaurant`
 
 ### Task 11: Cài, chạy, kiểm tra, gỡ
 

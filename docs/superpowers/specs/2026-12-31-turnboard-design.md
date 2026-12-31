@@ -1,7 +1,7 @@
 # Turnboard: thiết kế
 
 - Ngày: 2026-12-31
-- Trạng thái: đã duyệt ngày 2026-12-31
+- Trạng thái: đã duyệt ngày 2026-12-31. Cùng ngày, chủ dự án đổi giao diện từ bảng ga tàu sang quán ăn 3D (mục 4 và 8)
 - Phạm vi: thiết kế chung cho cả dự án, chi tiết cho bước 0 và 1. Bước 2, 3, 4 sẽ có spec chi tiết riêng trước khi làm.
 
 Chỗ nào ghi **(đề xuất)** là lựa chọn của người viết spec, chưa phải yêu cầu của chủ dự án.
@@ -25,7 +25,7 @@ Lời hứa của sản phẩm: **giao một việc, nhận lại PR kèm bằng
 3. Agent tự quyết trong giới hạn rõ ràng; giới hạn được chặn bằng code.
 4. Số phiên và máy ảo chạy cùng lúc hợp với cấu hình máy.
 5. Tự chọn model và effort theo mức việc.
-6. Giao diện sinh động, có bản sắc: bảng ga tàu.
+6. Giao diện sinh động, có bản sắc: một quán ăn Việt 3D.
 7. Tiếng Anh và tiếng Việt.
 8. Dễ cài, dễ dùng, dễ chia sẻ. Repo có test, CI, tài liệu và bản phát hành rõ ràng.
 
@@ -36,7 +36,6 @@ Lời hứa của sản phẩm: **giao một việc, nhận lại PR kèm bằng
 - Không làm bản nhiều người dùng, tài khoản hay server trên mạng.
 - Không hỗ trợ agent khác ngoài Claude Code trong các bước này.
 - Không tự viết phần quản lý máy ảo (dùng Simlock).
-- Không làm cảnh 3D.
 
 ### Thế nào là hỏng, dù chạy đúng
 
@@ -63,14 +62,14 @@ Lời hứa của sản phẩm: **giao một việc, nhận lại PR kèm bằng
 
 Chọn A vì mục tiêu 1 và 4 cần một phần chạy nền và một bảng để nhìn; việc chạy agent vẫn để Claude Code lo.
 
-Về giao diện, đã cân nhắc bảng ga tàu, chợ nổi, bếp đêm và 3D toàn phần. Chọn **bảng ga tàu, 2D với chiều sâu 3D nhẹ** vì đọc nhanh nhất, nhẹ máy và đúng nghĩa tên Turnboard.
+Về giao diện, đã làm thử hai bản phẳng: bảng ga tàu và các đoàn tàu. Chủ dự án thấy cả hai không có gì đặc biệt và bản đầu khó đọc. Chọn **quán ăn Việt 3D**: vui, riêng, và khớp với các bước sau (việc là phiếu gọi món, máy ảo là bếp dùng chung, PR là món bưng ra). Hai điểm yếu của 3D được xử lý bằng cách để chữ trên phiếu phẳng bên cạnh, và chỉ vẽ lại cảnh khi có gì đổi.
 
 Đã có repo làm một phần: Claude Code Agent Monitor (theo dõi phiên), Simlock (máy ảo), Agent Orchestrator (chạy nhiều agent). Turnboard dùng Simlock, và khác hai repo còn lại ở chỗ: danh sách chỉ gồm việc cần bạn, quy trình theo mức rủi ro, quyền tự quyết rõ ràng và bằng chứng khi xong.
 
 ## 5. Kiến trúc
 
 ```
-Phiên Claude Code ──hook──→ plugin ──→ daemon (127.0.0.1) ←──→ web (bảng ga)
+Phiên Claude Code ──hook──→ plugin ──→ daemon (127.0.0.1) ←──→ web (quán ăn)
                                           │
                           ┌───────────────┼────────────────┐
                         core           SQLite         adapter nguồn việc
@@ -81,7 +80,7 @@ Phiên Claude Code ──hook──→ plugin ──→ daemon (127.0.0.1) ←�
 |---|---|---|
 | `packages/core` | Trạng thái phiên và việc, luật "đến lượt bạn", luật quyền, chọn model. Hàm thuần, không đọc file hay mạng | Gọi Claude, git, mạng |
 | `packages/daemon` | Nhận sự kiện, lưu SQLite, chạy lệnh, phục vụ web | Quyết định luật |
-| `packages/web` | Bảng ga, chi tiết, cài đặt | Giữ trạng thái riêng |
+| `packages/web` | Phiếu gọi món, quán 3D, cài đặt | Giữ trạng thái riêng |
 | `packages/cli` | Lệnh `turnboard`: start, stop, status, doctor, uninstall | |
 | `plugin/` | Hook gửi sự kiện; từ bước 2 có thêm skill quy trình | Chứa luật |
 
@@ -149,15 +148,18 @@ Mỗi 15 giây, daemon đối chiếu với `claude agents --json` để thấy 
 ### Màn hình
 
 ```
-TURNBOARD                                   VI | EN     14:41
-ĐẾN LƯỢT BẠN
- 14:20  Sửa lỗi đăng nhập     shop-app    ĐANG HỎI        21 phút
- 13:55  Trang giới thiệu      my-site     XONG, CHƯA XEM  46 phút
-ĐANG CHẠY
- 14:32  Màn hình tìm kiếm     shop-app    ĐANG CHẠY        9 phút
+┌ Turnboard   14:41  VI|EN ┐
+│ 2 phiên chờ bạn          │        (quán ăn 3D)
+│ ┌ 1  Sửa lỗi đăng nhập ┐ │   đầu bếp 3 đang nấu
+│ │  Muốn làm cách nào?  │ │   đầu bếp 1 giơ bảng "?"
+│ │  Đang hỏi    21 phút │ │   đầu bếp 2 bưng món ra quầy
+│ └──────────────────────┘ │
+│ ┌ 2  Trang giới thiệu  ┐ │
+│ Đang nấu: 1              │
+└──────────────────────────┘
 ```
 
-Bấm một dòng để xem: nội dung đang chờ, thư mục, thời gian chờ, nút **Mở phiên** và **Đã xem**. Dùng được hoàn toàn bằng bàn phím.
+Bên trái là các phiếu, đủ để dùng Turnboard mà không cần nhìn quán. Bấm một phiếu hoặc một đầu bếp để xem: nội dung đang chờ, thư mục, thời gian chờ, nút **Mở phiên** và **Đã xem**. Dùng được hoàn toàn bằng bàn phím.
 
 Tiêu đề tab hiện số việc đang chờ, ví dụ `(2) Turnboard`. Không gửi thêm thông báo: Claude Desktop đã có thông báo và nó không giải quyết được vấn đề.
 
@@ -174,24 +176,35 @@ Tiêu đề tab hiện số việc đang chờ, ví dụ `(2) Turnboard`. Không
 - Tắt daemon không ảnh hưởng gì tới phiên Claude Code.
 - Tắt Desktop, tắt daemon và khởi động lại máy đều không làm mất việc nào đang chờ.
 
-## 8. Giao diện: bảng ga tàu
+## 8. Giao diện: quán ăn 3D
 
-- Bảng tối treo trong nhà ga: khung kim loại, ô chữ lật có nếp gấp giữa và bóng nhẹ, làm bằng CSS.
+Người dùng là chủ quán. Mỗi phiên là một đầu bếp, tạp dề theo màu dự án, số trên đầu trùng với số trên phiếu.
+
+| Trạng thái | Trong quán |
+|---|---|
+| Đang chạy | Đứng bếp xào nấu |
+| Đang hỏi / Cần cấp quyền | Ra quầy giơ bảng `?` / `!` |
+| Xong, chưa xem | Bưng tô phở ra quầy |
+| Bị ngắt | Gục đầu cạnh bếp bốc khói đen |
+| Đã xem | Ra về |
+
+- **Chữ cần đọc luôn nằm trên phiếu**, không nằm trong cảnh 3D. Trình đọc màn hình bỏ qua cảnh.
 - **Màu vàng chỉ có một nghĩa: đến lượt bạn.** Trạng thái luôn có chữ, không chỉ dựa vào màu.
-- Ô chỉ lật khi dữ liệu đổi. Không có chuyển động lặp vô ích.
-- Tiếng lật chữ: mặc định tắt.
-- Không có việc chờ: bảng thu gọn, hiện sân ga yên tĩnh theo giờ trong ngày.
-- Từ bước 2: PR được merge thì một đoàn tàu rời ga; cuối ngày có cuống vé tổng kết.
-- Máy bật giảm chuyển động thì đổi trạng thái tức thì, không lật.
-- Độ tương phản đạt WCAG AA; trình đọc màn hình đọc được chữ thật, không đọc từng ô.
-- Trang mở cả ngày: lúc không có gì đổi, CPU gần như bằng 0.
+- Quán có 8 bếp. Nhiều phiên hơn thì ưu tiên việc gấp, rồi phiên đang chạy, rồi việc xong chưa xem; số còn lại hiện ở biển "+N ngoài cửa". Phiếu thì luôn hiện đủ.
+- Cảnh chỉ chuyển động một lúc sau khi có gì đổi hoặc khi người dùng đang xoay, rồi đứng yên hẳn. Trang mở cả ngày: lúc không có gì đổi, CPU gần như bằng 0.
+- Trời và đèn theo giờ trong ngày. Không có việc chờ thì quán vắng, chỉ còn phiên đang nấu và con mèo.
+- Tiếng chuông khi có phiên mới cần bạn: mặc định tắt.
+- Máy bật giảm chuyển động thì đổi trạng thái tức thì, đầu bếp không đi lại.
+- Trình duyệt không chạy được 3D thì phiếu vẫn dùng bình thường. Phần 3D tải sau phiếu.
+- Độ tương phản của chữ đạt WCAG AA.
+- Từ bước 2: PR được merge thì món được bưng ra bàn; cuối ngày có hóa đơn tổng kết.
 
-Trước khi viết giao diện thật, làm một bản mẫu tương tác để chủ dự án duyệt hình.
+Hình đã được chủ dự án duyệt qua bản mẫu ngày 2026-12-31.
 
 ## 9. Ngôn ngữ
 
 - Giao diện, lệnh, thông báo lỗi và README có đủ tiếng Anh và tiếng Việt. Đổi bằng một nút, mặc định theo ngôn ngữ máy.
-- Chữ nằm trong file dịch; CI báo lỗi nếu một bên thiếu khóa. Font phải có đủ dấu tiếng Việt, kể cả trên ô lật.
+- Chữ nằm trong file dịch; CI báo lỗi nếu một bên thiếu khóa. Font phải có đủ dấu tiếng Việt, kể cả trên biển hiệu.
 - Agent hỏi và báo cáo theo ngôn ngữ đã chọn. Commit, PR và code theo quy ước của từng repo.
 
 ## 10. Bước 2: giao một việc trọn vẹn
@@ -266,4 +279,4 @@ Phần này chốt hướng; chi tiết ở spec riêng sau bước 1.
 
 ## 15. Để người xây tự quyết
 
-Thư viện SQLite, cách gửi cập nhật tới web, cổng mặc định, cấu trúc file trong từng package, chi tiết hình ảnh của bảng sau khi bản mẫu được duyệt.
+Thư viện SQLite, cách gửi cập nhật tới web, cổng mặc định, cấu trúc file trong từng package, chi tiết hình ảnh của quán.
